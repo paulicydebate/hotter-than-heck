@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private trivia content and backup copies
+question-bank*.json
+Hotter-Than-Heck-Private-Banks*.zip
