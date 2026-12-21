@@ -1,6 +1,6 @@
 export type SoloEdgeId = 'corner' | 'double' | 'swap'
 
-export type OneVsXEdgeId = 'crowd-call' | 'ninety-nine' | 'quick-draw'
+export type OneVsXEdgeId = 'corner' | 'crowd-call' | 'quick-draw'
 
 export type EdgeDef<T extends string> = {
   id: T
@@ -22,25 +22,21 @@ export const SOLO_EDGES: EdgeDef<SoloEdgeId>[] = [
   {
     id: 'swap',
     name: 'Swap Question',
-    description: 'Replaces the current question with another of the same tier.',
+    description: 'Replaces this question and restarts the clock. Prefers the same tier.',
   },
 ]
 
 export const ONE_VS_X_EDGES: EdgeDef<OneVsXEdgeId>[] = [
+  { ...SOLO_EDGES[0], id: 'corner' },
   {
     id: 'crowd-call',
     name: 'Crowd Call',
-    description: 'Locks in the most common answer from the crowd.',
-  },
-  {
-    id: 'ninety-nine',
-    name: '99 Percenter',
-    description: 'Locks in the answer of the current top scorer in the lobby.',
+    description: 'Locks in the answer chosen by the most other players on this question.',
   },
   {
     id: 'quick-draw',
     name: 'Quick Draw',
-    description: 'Submits the same answer as whoever answered fastest on that question, right or wrong.',
+    description: 'Locks in the first answer anyone in the lobby submitted for this question, right or wrong.',
   },
 ]
 
@@ -52,3 +48,4 @@ export function cornerCutterEliminations(correctIndex: number): [number, number]
 export function cornerCutterSurvivors(correctIndex: number): [number, number] {
   return correctIndex === 0 || correctIndex === 3 ? [0, 3] : [1, 2]
 }
+

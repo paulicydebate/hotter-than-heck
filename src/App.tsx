@@ -1,9 +1,12 @@
+import { Gates } from './ui/Gates'
+import { Descent } from './ui/Descent'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playSound, unlockAudio } from './lib/audio'
 import { setBgmLevel, setBgmMuted, startBgm } from './lib/bgm'
 import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
-import { ONE_VS_X_EDGES, SOLO_EDGES } from './lib/edges'
+import { MULTIPLAYER_V2 } from './multiplayer/protocol'
+import { SOLO_EDGES } from './lib/edges'
 import { descentLevel } from './lib/heck'
 import { formatStandingMove, standingForElo } from './lib/standing'
 import { commitFinishedRun } from './lib/progress'
@@ -80,7 +83,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!run || run.phase !== 'answering') return
+    if (run?.phase !== 'answering') return
     const id = window.setInterval(() => {
       setRun((current) => (current ? tickRun(current) : current))
     }, 100)
@@ -292,7 +295,7 @@ export default function App() {
     <div className="app-shell">
       <div className={`app-content ${playing ? 'playing' : ''}`}>
         {!playing && (
-          <header className="topbar">
+          <header className={view === 'home' ? 'topbar gate-tools' : 'topbar'}>
             <div className="brand-logo">HOTTER <span>THAN</span> HECK</div>
             <div className="audio-toggles">
               <button
@@ -321,7 +324,6 @@ export default function App() {
             countdown={formatCountdown(msUntilUtcMidnight(new Date(now)))}
             rankName={rank.name}
             standingLabel={standing.label}
-            sceneLevel={sceneLevel}
             onDaily={startDaily}
             onEndless={startEndless}
             onResume={() => setView('play')}
@@ -413,6 +415,12 @@ export default function App() {
               className={`nav-btn ${view === id || (view === 'summary' && id === 'home') ? 'active' : ''}`}
               onClick={() => setView(id as View)}
             >
+              <svg viewBox="0 0 16 14" fill="currentColor" aria-hidden="true" shapeRendering="crispEdges">
+                <path d={id === 'home' ? 'M1 1h3v2h8V1h3v12h-4V7H9V5H7v2H5v6H1z'
+                  : id === 'categories' ? 'M0 1h5v1h2v11H5v-1H0zM16 1h-5v1H9v11h2v-1h5z'
+                  : id === 'arena' ? 'M1 0h3l9 10 2-2v3l-3 3h-2l1-2L1 3zM15 0h-3L9 4l2 2 4-3zM5 7l-2 3-2-2v3l3 3h2l-1-2 2-3z'
+                  : 'M4 0h8v2h1v4h-2v2H5V6H3V2h1zM3 9h10v2h2v3H1v-3h2z'}/>
+              </svg>
               {label}
             </button>
           ))}
@@ -441,7 +449,6 @@ function HomeView(props: {
   countdown: string
   rankName: string
   standingLabel: string
-  sceneLevel: number
   onDaily: () => void
   onEndless: () => void
   onResume: () => void
@@ -450,12 +457,12 @@ function HomeView(props: {
   const result = props.profile.dailyResults[props.dateKey]
   return (
     <div>
-      <CavernScene level={props.sceneLevel} compact showHud />
+      <Gates />
       <div className="hero">
-        <p className="muted">Daily Descent · {props.dateKey} UTC</p>
-        <h1>DROP THROUGH 12 LEVELS OF HECK.</h1>
+        <p className="muted">12 LEVELS · {props.dateKey} UTC</p>
+        <h1>DAILY DESCENT</h1>
         <p>
-          Same questions for everyone until midnight UTC. Play all 12 even after a miss. Edges once per run.
+          Everyone faces the same 12 questions. A miss won’t end your run. Use each Edge once.
         </p>
         <div className="hero-actions">
           {props.hasActive ? (
@@ -508,8 +515,6 @@ function GameView(props: {
 }) {
   const question = currentQuestion(props.run)
   const total = props.run.questions.length
-  const seconds = Math.ceil(props.run.remainingMs / 1000)
-  const width = `${(props.run.remainingMs / props.run.questionDurationMs) * 100}%`
   const level = descentLevel(props.run.mode, props.run.index, total)
   const [descending, setDescending] = useState(false)
   const lastIndex = useRef(props.run.index)
@@ -539,22 +544,11 @@ function GameView(props: {
         score={props.run.score}
         maxPoints={maxPointsForTier(question.difficulty)}
       />
-      <div className="timer-wrap">
-        <div className={`timer-bar ${seconds <= 6 ? 'warn' : ''}`} style={{ width }} />
-      </div>
-      <div className="ladder" aria-label="Descent progress">
-        {props.run.questions.map((item, index) => {
-          const answer = props.run.answers[index]
-          const state = answer ? (answer.correct ? 'done' : 'fail') : index === props.run.index ? 'current' : ''
-          return <div key={`${item.id}-${index}`} className={`rung ${state}`} title={`Level ${index + 1}`} />
-        })}
-      </div>
-      <section className="question-card">
+      <Descent run={props.run} />
+      <section className="question-card" key={question.id}>
         <div className="kicker">
-          <span className="pill">LVL {level}/{total}</span>
-          <span className="pill worth-pill">MAX {maxPointsForTier(question.difficulty).toLocaleString()}</span>
-          <span className="pill">{question.categoryPath.join(' · ')}</span>
-          <span className="pill">{seconds}s</span>
+          <span className="pill">Q {props.run.index + 1}{props.run.mode !== 'endless' && `/${total}`}</span>
+          <span>{question.categoryPath.join(' · ')}</span>
         </div>
         <h2>{question.prompt}</h2>
       </section>
@@ -585,9 +579,9 @@ function GameView(props: {
               className={className}
               disabled={eliminated || missed || props.run.phase !== 'answering'}
               onClick={() => props.onChoice(index)}
-              aria-label={`${LETTERS[index]}. ${choice}`}
+              aria-label={`${LETTERS[index]}. ${choice}${reveal && isCorrect ? ", correct" : eliminated ? ", removed" : missed || (reveal && selected) ? ", incorrect" : ""}`}
             >
-              <span className="letter">{LETTERS[index]}</span>
+              <span className="letter">{reveal && isCorrect ? '✓' : missed || eliminated || (reveal && selected) ? '×' : LETTERS[index]}</span>
               <span>{choice}</span>
             </button>
           )
@@ -630,15 +624,16 @@ function GameView(props: {
         </div>
       )}
 
-      <div className="edges" aria-label="Edges">
+      <div className="edges" role="group" aria-label="Edges · one use each">
         <button
           className={`edge ${props.run.edgesUsed.corner ? 'used' : ''}`}
           disabled={props.run.phase !== 'answering' || props.run.edgesUsed.corner}
           onClick={props.onCorner}
           title={SOLO_EDGES[0].description}
         >
-          CORNER CUTTER
           <CornerCutterIcon />
+          <span>{SOLO_EDGES[0].name}</span>
+          <small>{props.run.edgesUsed.corner ? 'Used' : 'Remove 2 wrong'}</small>
         </button>
         <button
           className={`edge ${props.run.edgesUsed.double ? 'used' : ''} ${props.run.doubleDipArmed ? 'armed' : ''}`}
@@ -646,8 +641,9 @@ function GameView(props: {
           onClick={props.onDouble}
           title={SOLO_EDGES[1].description}
         >
-          DOUBLE DIP
           <DoubleDipIcon />
+          <span>{SOLO_EDGES[1].name}</span>
+          <small>{props.run.doubleDipArmed ? 'Armed' : props.run.edgesUsed.double ? 'Used' : 'Get a second try'}</small>
         </button>
         <button
           className={`edge ${props.run.edgesUsed.swap ? 'used' : ''}`}
@@ -655,8 +651,9 @@ function GameView(props: {
           onClick={props.onSwap}
           title={SOLO_EDGES[2].description}
         >
-          SWAP
           <SwapIcon />
+          <span>{SOLO_EDGES[2].name}</span>
+          <small>{props.run.edgesUsed.swap ? 'Used' : 'Replace question'}</small>
         </button>
       </div>
     </div>
@@ -857,27 +854,31 @@ function ArenaView({ elo, rankName, standingLabel }: { elo: number; rankName: st
     <div>
       <CavernScene level={9} compact />
       <div className="hero">
-        <p className="muted">Coming in v2</p>
+        <p className="muted">Preview only · Live matches unavailable</p>
         <h1>REAL PLAYERS ONLY.</h1>
         <div className="rank-banner">
           <strong>{rankName}</strong>
           <span className="standing-line">{standingLabel} of 10,000</span>
         </div>
         <p>
-          Head-to-Head and 1 vs 100 Live will use your career Elo. Lobbies stay empty until real people sit down.
+          Both modes will use your career Elo.
           No bots, no filler opponents.
         </p>
         <div className="preview-card">
-          <h3>Head-to-Head</h3>
-          <p className="muted">Two players, same descent slice, Elo updates after the match. Your preview rating is {elo} · {rankName}.</p>
+          <h3>{MULTIPLAYER_V2.headToHead.title}</h3>
+          <p className="muted">Everyone answers the same questions. Highest total score wins. Your preview rating is {elo} · {rankName}.</p>
           <p className="muted" style={{ marginTop: 8 }}>Solo Edges stay available: Corner Cutter, Double Dip, and Swap Question.</p>
         </div>
         <div className="preview-card">
-          <h3>1 vs 100 Live</h3>
-          <p className="muted">Scheduled elimination lobbies with a full field of real players. If a seat is empty, it stays empty. 1 vs X adds three signature Edges.</p>
+          <h3>{MULTIPLAYER_V2.oneVsX.title}</h3>
+          <p className="muted">Scheduled matches only. One randomly chosen player faces 99 opponents.</p>
+          <p className="muted" style={{ marginTop: 8 }}>If the featured player misses, they’re out. The top crowd scorer takes their place. Each round also cuts the lowest scorers from the crowd. Last player standing wins.</p>
           <div className="edge-preview-grid">
-            {ONE_VS_X_EDGES.map((edge) => (
+            {MULTIPLAYER_V2.oneVsX.edges.map((edge) => (
               <div className="edge-preview" key={edge.id}>
+                {edge.id === 'corner' && <CornerCutterIcon />}
+                {edge.id === 'crowd-call' && <svg viewBox="0 0 24 18" aria-hidden="true"><path fill="#ad98fa" d="M1 4h5v5H1zm17 0h5v5h-5zM0 11h7v5H0zm17 0h7v5h-7z"/><path fill="#ffda87" d="M9 1h6v7H9zM8 10h8v7H8z"/></svg>}
+                {edge.id === 'quick-draw' && <svg viewBox="0 0 24 18" aria-hidden="true"><path fill="#ffda87" d="M12 0h7l-5 7h5L7 18l3-8H5z"/></svg>}
                 <strong>{edge.name}</strong>
                 <p className="muted">{edge.description}</p>
               </div>
@@ -888,3 +889,4 @@ function ArenaView({ elo, rankName, standingLabel }: { elo: number; rankName: st
     </div>
   )
 }
+

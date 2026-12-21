@@ -1,7 +1,7 @@
 /**
  * Shared speed-weighted scoring for every Hotter Than Heck mode.
  *
- * Daily Descent, Endless, Category Dailies, and the future 1v1 / 1 vs 100
+ * Daily Descent, Endless, Category Dailies, and the future group / 1 vs 99
  * modes must all call `scoreQuestion`. Do not fork this formula in UI code.
  *
  * Wrong answers and timeouts score 0.
@@ -121,3 +121,4 @@ export function formatScoreBreakdown(breakdown: ScoreBreakdown): string {
   }
   return `${formatResponseTime(breakdown.responseMs)} · ${formatPoints(breakdown.points, true)}`
 }
+
