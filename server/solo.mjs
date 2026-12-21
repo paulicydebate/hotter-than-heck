@@ -17,12 +17,12 @@ import {
   dailySwapReserve,
   dailyReplacement,
 } from '../src/lib/select.ts'
-import { getCategory, QUESTION_BANK } from '../src/lib/bank.ts'
+import { getCategory, dailyQuestions } from '../src/lib/bank.ts'
 import { updateElo } from '../src/lib/scoring.ts'
 import { utcDateKey } from '../src/lib/rng.ts'
 import { check } from './match.mjs'
 
-const byId = new Map(QUESTION_BANK.questions.map((q) => [q.id, q]))
+const byId = new Map(dailyQuestions.map((q) => [q.id, q]))
 function deck(db, day) {
   const existing = db.row('SELECT * FROM dailyDeck WHERE day=?', day)
   if (existing) return { seed: existing.seed, questions: JSON.parse(existing.ids).map((id) => byId.get(id)) }
@@ -128,6 +128,17 @@ export function solo(db, id, b, now) {
     if (b.move === 'next' && initial === 'reveal' && b.index === run.index) run = advanceAfterReveal(run)
     if (run.answers.length > before) {
       if (run.mode === 'daily' && run.answers.length === 12) {
+        // One sample per guest. Include Edges and exclude returning daily players.
+        if (!db.row('SELECT 1 FROM dailyScores WHERE id=? LIMIT 1', id)) {
+          db.sql.exec(
+            'INSERT OR IGNORE INTO dailyCalibration VALUES(?,?,?,?,?)',
+            id,
+            run.dateKey,
+            run.answers.filter((a) => a.correct).length,
+            Object.values(run.edgesUsed).filter(Boolean).length,
+            run.answers.slice(0, 6).filter((a) => a.correct).length,
+          )
+        }
         db.sql.exec(
           'INSERT OR IGNORE INTO dailyScores VALUES(?,?,?)',
           id,

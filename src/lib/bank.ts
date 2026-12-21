@@ -1,3 +1,4 @@
+import originals from '../data/question-bank-authored.json' with { type: 'json' }
 import rawBank from '../data/question-bank.json' with { type: 'json' }
 import type { Category, Question, QuestionBank } from './types'
 
@@ -37,3 +38,16 @@ export function questionsForCategory(categoryId: string): Question[] {
 export function categoryLabel(question: Question): string {
   return question.categoryPath[question.categoryPath.length - 1] ?? question.categoryPath[0] ?? 'Trivia'
 }
+
+// Only Daily Descent uses the private originals. Topic decks keep their original scope.
+export const authored: Question[] = (originals as unknown as Question[]).map((q) => {
+  const categoryPath: string[] = []
+  let category = getCategory(q.categoryId)
+  if (!category) throw Error('Unknown authored category for ' + q.id)
+  while (category) {
+    categoryPath.unshift(category.name)
+    category = category.parentId ? getCategory(category.parentId) : undefined
+  }
+  return { ...q, categoryPath }
+})
+export const dailyQuestions = [...authored, ...QUESTION_BANK.questions]

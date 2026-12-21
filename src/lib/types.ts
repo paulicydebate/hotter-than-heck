@@ -12,6 +12,8 @@ export type Question = {
   prompt: string
   choices: [string, string, string, string] | string[]
   correctIndex: number
+  dailySpecialist?: boolean
+  accessibility?: 'universal' | 'broad' | 'moderate' | 'specialist'
   categoryDifficulty?: number
   dailyPool?: 'starter' | 'general' | 'specialist'
   difficulty: number

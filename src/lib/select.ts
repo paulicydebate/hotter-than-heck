@@ -1,14 +1,24 @@
 import { rotateCategory } from './categoryRotation.ts'
-import { QUESTION_BANK, questionsForCategory } from './bank.ts'
+import { dailyQuestions, QUESTION_BANK, questionsForCategory } from './bank.ts'
 import { hashString, mulberry32, shuffleInPlace } from './rng.ts'
 import type { Question } from './types'
 
 export function dailyEligible(q: Question) {
-  // Older development fixtures predate editorial labels.
-  if (!q.dailyPool) return QUESTION_BANK.questions.length === 2200 && !QUESTION_BANK.starterCategoryIds
-  return q.difficulty <= 3
-    ? q.dailyPool === 'starter' && QUESTION_BANK.starterCategoryIds?.includes(q.categoryId)
-    : q.dailyPool === 'general'
+  const level = q.difficulty
+  if (level <= 3)
+    return (
+      q.dailyPool === 'starter' &&
+      q.accessibility === 'universal' &&
+      !!QUESTION_BANK.starterCategoryIds?.includes(q.categoryId)
+    )
+  if (q.dailyPool === 'specialist')
+    return level >= 10 && q.dailySpecialist === true && q.accessibility === 'specialist'
+  return (
+    q.dailyPool === 'general' &&
+    (q.accessibility === 'universal' ||
+      q.accessibility === 'broad' ||
+      (level >= 8 && q.accessibility === 'moderate'))
+  )
 }
 
 function compatible(q: Question, ladder: Question[], slot: number) {
@@ -16,6 +26,7 @@ function compatible(q: Question, ladder: Question[], slot: number) {
   const others = ladder.filter((_, i) => i !== slot)
   const domains = others.map((x) => x.categoryPath[0])
   return (
+    !(q.dailyPool === 'specialist' && others.some((x) => x.dailyPool === 'specialist')) &&
     !others.some((x) => x.categoryId === q.categoryId) &&
     domains.filter((x) => x === domain).length < 2 &&
     ladder[slot - 1]?.categoryPath[0] !== domain &&
@@ -28,7 +39,11 @@ export function buildDailyLadder(dateKey: string, last = new Map<string, number>
   const rng = mulberry32(hashString('daily-v2-' + dateKey))
   const today = Math.floor(Date.parse(dateKey) / 86400000)
   const pools = Array.from({ length: 12 }, () => [] as Question[])
-  for (const q of QUESTION_BANK.questions) if (dailyEligible(q)) pools[q.difficulty - 1].push(q)
+  // Only one slot may invite a specialist, and only on a third of dates.
+  const special = rng() < 1 / 3 ? 10 + Math.floor(rng() * 3) : 0
+  for (const q of dailyQuestions)
+    if (dailyEligible(q) && (q.dailyPool !== 'specialist' || special === q.difficulty))
+      pools[q.difficulty - 1].push(q)
   const age = (q: Question) => today - (last.get(q.id) ?? -Infinity)
   for (const pool of pools) shuffleInPlace(pool, rng).sort((a, b) => age(b) - age(a))
   // Try a strict cooldown first, then prefer the least recently used eligible item.
@@ -42,8 +57,8 @@ export function buildDailyLadder(dateKey: string, last = new Map<string, number>
       const tried = new Set<string>()
       for (const q of pools[slot]) {
         if (budget < 0 || age(q) < cooldown) break
-        if (tried.has(q.categoryId) || !compatible(q, ladder, slot)) continue
-        tried.add(q.categoryId)
+        if (tried.has(q.categoryId + ':' + q.dailyPool) || !compatible(q, ladder, slot)) continue
+        tried.add(q.categoryId + ':' + q.dailyPool)
         ladder.push(q)
         if (fill()) return true
         ladder.pop()
@@ -56,8 +71,16 @@ export function buildDailyLadder(dateKey: string, last = new Map<string, number>
 }
 
 export function dailyReplacement(date: string, ladder: Question[], slot: number) {
-  const pool = dailySwapReserve(date, ladder).filter((q) => dailyEligible(q) && q.difficulty === slot + 1)
-  return pool.filter((q) => compatible(q, ladder, slot))
+  // A swap can always get the player out of a specialist topic.
+  const pool = dailyQuestions.filter(
+    (q) =>
+      q.difficulty === slot + 1 &&
+      q.dailyPool !== 'specialist' &&
+      q.id !== ladder[slot].id &&
+      dailyEligible(q) &&
+      compatible(q, ladder, slot),
+  )
+  return shuffleInPlace(pool, mulberry32(hashString('daily-swap-v3-' + date + '-' + slot)))
 }
 
 export function dailySwapReserve(dateKey: string, ladder: Question[]): Question[] {

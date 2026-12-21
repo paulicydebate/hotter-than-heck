@@ -42,6 +42,9 @@ export class Arena extends DurableObject {
     )
     this.sql.exec('CREATE TABLE IF NOT EXISTS dailyDeck(day TEXT PRIMARY KEY, ids TEXT, seed TEXT)')
     this.sql.exec('CREATE TABLE IF NOT EXISTS lastDaily(qid TEXT PRIMARY KEY, stamp INTEGER)')
+    this.sql.exec(
+      'CREATE TABLE IF NOT EXISTS dailyCalibration(id TEXT PRIMARY KEY,day TEXT,correct INTEGER,edges INTEGER,firstHalf INTEGER)',
+    )
     this.sql.exec('CREATE TABLE IF NOT EXISTS solo(id TEXT PRIMARY KEY,data TEXT)')
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS ladders(id TEXT PRIMARY KEY, soloElo INTEGER DEFAULT 1000, soloCount INTEGER DEFAULT 0,showElo INTEGER DEFAULT 1000,showGames INTEGER DEFAULT 0)',

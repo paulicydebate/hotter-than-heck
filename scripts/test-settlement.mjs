@@ -1,3 +1,4 @@
+import { dailyQuestions } from '../src/lib/bank.ts'
 // Exercise the Worker request handler, SQL and alarm with an in-memory clock.
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -111,7 +112,7 @@ const answerSolo = (r) => {
     index: r.index,
     question: q.id,
     choice: ((raw) => q.choices.indexOf(raw.choices[raw.correctIndex]))(
-      bank.questions.find((x) => x.id === q.id),
+      dailyQuestions.find((x) => x.id === q.id),
     ),
   })
 }
@@ -143,6 +144,10 @@ for (let index = 0; index < 12; index++) {
   play = await call(a.key, 'solo', { move: 'next', index, session: play.session })
 }
 assert.equal(db.prepare('SELECT correct FROM dailyScores').get().correct, 12)
+const sample = db.prepare('SELECT * FROM dailyCalibration').get()
+assert.equal(sample.correct, 12)
+assert.equal(sample.edges, 1)
+assert.equal(sample.firstHalf, 6)
 const opts = { listed: true, rounds: 5, seconds: 10, edges: false, category: 'music', low: 1, high: 12 }
 const g = await call(a.key, 'create', { options: opts, ranked: true })
 assert.equal((await call(b.key, 'account')).rooms[0].code, g.code)
