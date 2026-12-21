@@ -1,0 +1,78 @@
+import type { BadgeId, Profile, RunState } from './types'
+import { averageAnswerMs } from './scoring'
+
+export type BadgeDef = {
+  id: BadgeId
+  name: string
+  description: string
+  icon: string
+}
+
+export const BADGES: BadgeDef[] = [
+  { id: 'first-ladder', name: 'First Ladder', description: 'Finish your first Daily Ladder.', icon: '①' },
+  { id: 'flawless-12', name: 'Flawless 12', description: 'Clear all 12 rungs of a Daily Ladder.', icon: '12' },
+  { id: 'no-lifelines', name: 'No Lifelines', description: 'Finish a Daily Ladder without using a lifeline.', icon: '∅' },
+  { id: 'speed-demon', name: 'Speed Demon', description: 'Average under 8 seconds on a finished Daily Ladder.', icon: '»' },
+  { id: 'streak-3', name: '3-Day Streak', description: 'Play the Daily Ladder three days in a row.', icon: '3' },
+  { id: 'niche-specialist', name: 'Niche Specialist', description: 'Complete five different category dailies.', icon: '◈' },
+  { id: 'comeback-kid', name: 'Comeback Kid', description: 'Miss, then recover with Double Dip.', icon: '↺' },
+  { id: 'halfway', name: 'Halfway Up', description: 'Reach rung 6 on any ladder.', icon: '6' },
+  { id: 'final-boss', name: 'Final Boss', description: 'Reach the 12th rung of a Daily Ladder.', icon: '♛' },
+  { id: 'category-perfect', name: 'Perfect Five', description: 'Go 5/5 on a category daily.', icon: '★' },
+  { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Endless mode.', icon: '∞' },
+  { id: 'the-one', name: 'The One', description: 'Reach the Top 1% rank tier.', icon: '1%' },
+  { id: 'all-lifelines', name: 'Full Kit', description: 'Use all three lifelines in a single run.', icon: '3×' },
+  { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Ladders.', icon: '7' },
+]
+
+export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {
+  const unlocked = new Set(profile.badges)
+  const newly: BadgeId[] = []
+
+  const grant = (id: BadgeId, condition: boolean) => {
+    if (condition && !unlocked.has(id)) {
+      unlocked.add(id)
+      newly.push(id)
+    }
+  }
+
+  grant('first-ladder', profile.stats.dailyRunsCompleted >= 1)
+  grant('streak-3', profile.stats.dailyStreak >= 3 || profile.stats.bestStreak >= 3)
+  grant('niche-specialist', profile.stats.uniqueCategoriesCompleted.length >= 5)
+  grant('practice-50', profile.stats.endlessAnswered >= 50)
+  grant('the-one', profile.stats.xp >= 55000)
+  grant('daily-devotee', profile.stats.dailyRunsCompleted >= 7)
+  grant('halfway', profile.stats.highestRung >= 6)
+
+  if (run && run.phase === 'ended') {
+    grant('halfway', run.rungReached >= 6)
+    grant(
+      'comeback-kid',
+      run.answers.some((answer) => answer.usedDoubleDip && answer.correct),
+    )
+    grant(
+      'all-lifelines',
+      run.lifelinesUsed.fifty && run.lifelinesUsed.double && run.lifelinesUsed.swap,
+    )
+
+    if (run.mode === 'daily') {
+      grant('flawless-12', run.rungReached >= 12 && run.endedReason === 'complete')
+      grant('final-boss', run.index >= 11 || run.rungReached >= 11)
+      grant(
+        'no-lifelines',
+        !run.lifelinesUsed.fifty && !run.lifelinesUsed.double && !run.lifelinesUsed.swap,
+      )
+      grant('speed-demon', run.answers.length > 0 && averageAnswerMs(run.answers) < 8000)
+    }
+
+    if (run.mode === 'category') {
+      grant('category-perfect', run.rungReached >= run.questions.length && run.endedReason === 'complete')
+    }
+  }
+
+  return newly
+}
+
+export function badgeById(id: BadgeId): BadgeDef {
+  return BADGES.find((badge) => badge.id === id) ?? BADGES[0]
+}

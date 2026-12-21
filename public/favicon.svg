@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#070b16"/>
+  <polygon points="8,48 24,16 40,48" fill="#6366f1"/>
+  <polygon points="28,48 44,20 58,48" fill="#818cf8"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="800" fill="#eef2ff">99</text>
+</svg>

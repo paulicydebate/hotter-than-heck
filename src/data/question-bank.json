@@ -1,0 +1,2252 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "categories": [
+    {
+      "id": "music",
+      "name": "Music",
+      "slug": "music",
+      "parentId": null,
+      "description": "Artists, albums, songs, and music history across all eras.",
+      "accentColor": "#8b5cf6"
+    },
+    {
+      "id": "music-90s",
+      "name": "90s Music",
+      "slug": "90s-music",
+      "parentId": "music",
+      "description": "Hits, albums, and artists that defined the 1990s.",
+      "accentColor": "#a78bfa"
+    },
+    {
+      "id": "music-taylor-swift",
+      "name": "Taylor Swift",
+      "slug": "taylor-swift",
+      "parentId": "music",
+      "description": "Taylor Swift albums, songs, awards, and career milestones.",
+      "accentColor": "#c084fc"
+    },
+    {
+      "id": "music-classic-rock-pop",
+      "name": "Classic Rock & Pop",
+      "slug": "classic-rock-pop",
+      "parentId": "music",
+      "description": "Landmark rock and pop from the 1960s through the 1980s.",
+      "accentColor": "#818cf8"
+    },
+    {
+      "id": "science",
+      "name": "Science & Nature",
+      "slug": "science-nature",
+      "parentId": null,
+      "description": "The physical world, living things, and how we study them.",
+      "accentColor": "#22d3ee"
+    },
+    {
+      "id": "science-space",
+      "name": "Space & Astronomy",
+      "slug": "space-astronomy",
+      "parentId": "science",
+      "description": "Planets, stars, spaceflight, and the structure of the universe.",
+      "accentColor": "#38bdf8"
+    },
+    {
+      "id": "science-biology",
+      "name": "Biology & Animals",
+      "slug": "biology-animals",
+      "parentId": "science",
+      "description": "Cells, genetics, ecosystems, and the animal kingdom.",
+      "accentColor": "#2dd4bf"
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "slug": "history",
+      "parentId": null,
+      "description": "People, turning points, and civilizations that shaped the world.",
+      "accentColor": "#f59e0b"
+    },
+    {
+      "id": "history-us",
+      "name": "US History",
+      "slug": "us-history",
+      "parentId": "history",
+      "description": "Founding, expansion, conflict, and reform in the United States.",
+      "accentColor": "#fbbf24"
+    },
+    {
+      "id": "history-world",
+      "name": "World History",
+      "slug": "world-history",
+      "parentId": "history",
+      "description": "Empires, revolutions, and global turning points beyond the United States.",
+      "accentColor": "#f97316"
+    },
+    {
+      "id": "film-tv",
+      "name": "Film & TV",
+      "slug": "film-tv",
+      "parentId": null,
+      "description": "Movies, television, and the people who made them.",
+      "accentColor": "#fb7185"
+    },
+    {
+      "id": "film-movies",
+      "name": "Movies",
+      "slug": "movies",
+      "parentId": "film-tv",
+      "description": "Classic and modern cinema, directors, and landmark films.",
+      "accentColor": "#f43f5e"
+    },
+    {
+      "id": "film-television",
+      "name": "Television",
+      "slug": "television",
+      "parentId": "film-tv",
+      "description": "Series, networks, and memorable television moments.",
+      "accentColor": "#e11d48"
+    },
+    {
+      "id": "geography",
+      "name": "Geography",
+      "slug": "geography",
+      "parentId": null,
+      "description": "Places, capitals, landmarks, and the physical map of Earth.",
+      "accentColor": "#34d399"
+    },
+    {
+      "id": "geography-capitals",
+      "name": "World Capitals & Landmarks",
+      "slug": "world-capitals-landmarks",
+      "parentId": "geography",
+      "description": "National capitals and famous landmarks around the world.",
+      "accentColor": "#10b981"
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "slug": "sports",
+      "parentId": null,
+      "description": "Rules, championships, athletes, and sporting history.",
+      "accentColor": "#60a5fa"
+    },
+    {
+      "id": "books",
+      "name": "Books & Literature",
+      "slug": "books-literature",
+      "parentId": null,
+      "description": "Novels, authors, and landmark works of literature.",
+      "accentColor": "#f472b6"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-0001",
+      "prompt": "Which Nirvana album, released in 1991, includes the song \"Smells Like Teen Spirit\"?",
+      "choices": [
+        "Nevermind",
+        "In Utero",
+        "Bleach",
+        "Incesticide"
+      ],
+      "correctIndex": 0,
+      "difficulty": 1,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Nevermind was Nirvana's 1991 breakthrough album and opens with \"Smells Like Teen Spirit.\"",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0002",
+      "prompt": "Who released the 1998 debut single \"...Baby One More Time\"?",
+      "choices": [
+        "Christina Aguilera",
+        "Britney Spears",
+        "Jessica Simpson",
+        "Mandy Moore"
+      ],
+      "correctIndex": 1,
+      "difficulty": 2,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Britney Spears released \"...Baby One More Time\" in 1998 as the lead single from her debut album.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0003",
+      "prompt": "Celine Dion's \"My Heart Will Go On\" was the love theme for which 1997 film?",
+      "choices": [
+        "Armageddon",
+        "The Bodyguard",
+        "Titanic",
+        "Ghost"
+      ],
+      "correctIndex": 2,
+      "difficulty": 3,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "\"My Heart Will Go On\" was written for James Cameron's 1997 film Titanic.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0004",
+      "prompt": "Which band released the 1997 album OK Computer?",
+      "choices": [
+        "Oasis",
+        "Blur",
+        "Radiohead",
+        "The Verve"
+      ],
+      "correctIndex": 2,
+      "difficulty": 4,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Radiohead released OK Computer in 1997.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0005",
+      "prompt": "Which rapper released the 1994 debut album Illmatic?",
+      "choices": [
+        "Nas",
+        "Jay-Z",
+        "The Notorious B.I.G.",
+        "Wu-Tang Clan"
+      ],
+      "correctIndex": 0,
+      "difficulty": 5,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Nas released Illmatic in 1994.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0006",
+      "prompt": "Which group scored a 1995 hit with \"Waterfalls\"?",
+      "choices": [
+        "En Vogue",
+        "TLC",
+        "Destiny's Child",
+        "Salt-N-Pepa"
+      ],
+      "correctIndex": 1,
+      "difficulty": 7,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "TLC released \"Waterfalls\" in 1995 on the album CrazySexyCool.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0007",
+      "prompt": "What is the title of Lauryn Hill's 1998 debut solo album?",
+      "choices": [
+        "The Score",
+        "The Miseducation of Lauryn Hill",
+        "Mama's Gun",
+        "Baduizm"
+      ],
+      "correctIndex": 1,
+      "difficulty": 9,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Lauryn Hill released The Miseducation of Lauryn Hill in 1998.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0008",
+      "prompt": "Coolio's \"Gangsta's Paradise\" interpolates which Stevie Wonder song?",
+      "choices": [
+        "Superstition",
+        "Pastime Paradise",
+        "Sir Duke",
+        "Living for the City"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "\"Gangsta's Paradise\" is built on Stevie Wonder's 1976 song \"Pastime Paradise.\"",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0009",
+      "prompt": "In what year was Taylor Swift born?",
+      "choices": [
+        "1987",
+        "1989",
+        "1991",
+        "1993"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Taylor Swift was born on December 13, 1989.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0010",
+      "prompt": "What was Taylor Swift's debut single, released in 2006?",
+      "choices": [
+        "Tim McGraw",
+        "Teardrops on My Guitar",
+        "Our Song",
+        "Picture to Burn"
+      ],
+      "correctIndex": 0,
+      "difficulty": 2,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "\"Tim McGraw\" was the lead single from Taylor Swift's 2006 self-titled debut album.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0011",
+      "prompt": "Which Taylor Swift album includes the songs \"Love Story\" and \"You Belong with Me\"?",
+      "choices": [
+        "Taylor Swift",
+        "Fearless",
+        "Speak Now",
+        "Red"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Both songs appear on Fearless, released in 2008.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0012",
+      "prompt": "In what year did Taylor Swift release the album 1989?",
+      "choices": [
+        "2012",
+        "2014",
+        "2016",
+        "2017"
+      ],
+      "correctIndex": 1,
+      "difficulty": 4,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Taylor Swift released 1989 in October 2014.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0013",
+      "prompt": "Which surprise album did Taylor Swift release in July 2020?",
+      "choices": [
+        "Lover",
+        "Folklore",
+        "Evermore",
+        "Midnights"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Taylor Swift surprise-released Folklore on July 24, 2020.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0014",
+      "prompt": "What was Taylor Swift's first Billboard Hot 100 number-one single?",
+      "choices": [
+        "Love Story",
+        "Shake It Off",
+        "Blank Space",
+        "We Are Never Ever Getting Back Together"
+      ],
+      "correctIndex": 3,
+      "difficulty": 8,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "\"We Are Never Ever Getting Back Together\" became her first Hot 100 number one in 2012.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0015",
+      "prompt": "Which album was the first of Taylor Swift's re-recorded \"Taylor's Version\" releases?",
+      "choices": [
+        "Fearless (Taylor's Version)",
+        "Red (Taylor's Version)",
+        "Speak Now (Taylor's Version)",
+        "1989 (Taylor's Version)"
+      ],
+      "correctIndex": 0,
+      "difficulty": 10,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Fearless (Taylor's Version) was released in April 2021, the first of the re-recordings.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0016",
+      "prompt": "What is Taylor Swift's middle name?",
+      "choices": [
+        "Marie",
+        "Alison",
+        "Nicole",
+        "Elizabeth"
+      ],
+      "correctIndex": 1,
+      "difficulty": 12,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Taylor Swift's full name is Taylor Alison Swift.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0017",
+      "prompt": "The Beatles formed in which English city?",
+      "choices": [
+        "London",
+        "Manchester",
+        "Liverpool",
+        "Birmingham"
+      ],
+      "correctIndex": 2,
+      "difficulty": 1,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "The Beatles formed in Liverpool in 1960.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0018",
+      "prompt": "Which band recorded \"Bohemian Rhapsody\"?",
+      "choices": [
+        "Queen",
+        "Led Zeppelin",
+        "The Who",
+        "Pink Floyd"
+      ],
+      "correctIndex": 0,
+      "difficulty": 2,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "Queen released \"Bohemian Rhapsody\" in 1975 on the album A Night at the Opera.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0019",
+      "prompt": "Who released the 1982 album Thriller?",
+      "choices": [
+        "Prince",
+        "Michael Jackson",
+        "Lionel Richie",
+        "Stevie Wonder"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "Michael Jackson released Thriller in 1982.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0020",
+      "prompt": "Which band released The Dark Side of the Moon in 1973?",
+      "choices": [
+        "Pink Floyd",
+        "Genesis",
+        "Yes",
+        "King Crimson"
+      ],
+      "correctIndex": 0,
+      "difficulty": 5,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "Pink Floyd released The Dark Side of the Moon in 1973.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0021",
+      "prompt": "Which band released the 1977 album Rumours?",
+      "choices": [
+        "Fleetwood Mac",
+        "Eagles",
+        "The Doobie Brothers",
+        "Crosby, Stills & Nash"
+      ],
+      "correctIndex": 0,
+      "difficulty": 6,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "Fleetwood Mac released Rumours in 1977.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0022",
+      "prompt": "\"Hotel California\" is a signature song by which band?",
+      "choices": [
+        "The Eagles",
+        "America",
+        "Boston",
+        "Journey"
+      ],
+      "correctIndex": 0,
+      "difficulty": 8,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "The Eagles released \"Hotel California\" in 1976 as the title track of that album.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0023",
+      "prompt": "Who wrote and recorded \"Like a Rolling Stone\"?",
+      "choices": [
+        "Bob Dylan",
+        "Neil Young",
+        "Bruce Springsteen",
+        "Van Morrison"
+      ],
+      "correctIndex": 0,
+      "difficulty": 10,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "Bob Dylan released \"Like a Rolling Stone\" in 1965.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0024",
+      "prompt": "Which Beatles album was the last one the band recorded, even though Let It Be was released later?",
+      "choices": [
+        "Abbey Road",
+        "Let It Be",
+        "The White Album",
+        "Sgt. Pepper's Lonely Hearts Club Band"
+      ],
+      "correctIndex": 0,
+      "difficulty": 12,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "The Beatles recorded Abbey Road in 1969 after the Get Back/Let It Be sessions; Let It Be was released later.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0025",
+      "prompt": "Which planet is commonly called the Red Planet?",
+      "choices": [
+        "Venus",
+        "Mars",
+        "Jupiter",
+        "Mercury"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Mars looks red because iron minerals on its surface have oxidized.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0026",
+      "prompt": "What is the closest star to Earth?",
+      "choices": [
+        "Proxima Centauri",
+        "Sirius",
+        "The Sun",
+        "Alpha Centauri A"
+      ],
+      "correctIndex": 2,
+      "difficulty": 2,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "The Sun is the closest star to Earth; Proxima Centauri is the closest star beyond the solar system.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0027",
+      "prompt": "Which is the largest planet in our solar system?",
+      "choices": [
+        "Saturn",
+        "Jupiter",
+        "Neptune",
+        "Uranus"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Jupiter is the largest planet by both mass and diameter.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0028",
+      "prompt": "A light-year measures which of the following?",
+      "choices": [
+        "Time",
+        "Distance",
+        "Brightness",
+        "Mass"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "A light-year is the distance light travels in one year.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0029",
+      "prompt": "Olympus Mons, the tallest known volcano in the solar system, is on which planet?",
+      "choices": [
+        "Venus",
+        "Mars",
+        "Mercury",
+        "Earth"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Olympus Mons is a shield volcano on Mars.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0030",
+      "prompt": "In what year did Apollo 11 land the first humans on the Moon?",
+      "choices": [
+        "1965",
+        "1969",
+        "1972",
+        "1961"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Apollo 11 landed on the Moon on July 20, 1969.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0031",
+      "prompt": "What is the name of the boundary around a black hole beyond which nothing can escape?",
+      "choices": [
+        "Photon sphere",
+        "Event horizon",
+        "Accretion disk",
+        "Singularity"
+      ],
+      "correctIndex": 1,
+      "difficulty": 10,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "The event horizon is the boundary beyond which escape from a black hole is impossible.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0032",
+      "prompt": "The Chandrasekhar limit, about 1.4 solar masses, is the maximum mass of which object?",
+      "choices": [
+        "A neutron star",
+        "A white dwarf",
+        "A brown dwarf",
+        "A main-sequence star"
+      ],
+      "correctIndex": 1,
+      "difficulty": 12,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "The Chandrasekhar limit is the maximum mass of a stable white dwarf, about 1.4 times the mass of the Sun.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0033",
+      "prompt": "What is the largest organ of the human body?",
+      "choices": [
+        "Liver",
+        "Skin",
+        "Lungs",
+        "Brain"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "Skin is the body's largest organ by surface area and weight.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0034",
+      "prompt": "What process do plants use to convert light into chemical energy?",
+      "choices": [
+        "Respiration",
+        "Photosynthesis",
+        "Fermentation",
+        "Transpiration"
+      ],
+      "correctIndex": 1,
+      "difficulty": 2,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "Photosynthesis converts light energy into chemical energy stored in sugars.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0035",
+      "prompt": "DNA is usually described as having which shape?",
+      "choices": [
+        "Single helix",
+        "Double helix",
+        "Triple helix",
+        "Flat sheet"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "DNA typically forms a double helix of two complementary strands.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0036",
+      "prompt": "Which organelle is known as the powerhouse of the cell?",
+      "choices": [
+        "Nucleus",
+        "Ribosome",
+        "Mitochondrion",
+        "Golgi apparatus"
+      ],
+      "correctIndex": 2,
+      "difficulty": 4,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "Mitochondria produce most of the cell's ATP through cellular respiration.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0037",
+      "prompt": "What is the largest animal known to have ever lived?",
+      "choices": [
+        "African elephant",
+        "Blue whale",
+        "Giant squid",
+        "Sperm whale"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "The blue whale is the largest animal known, larger than any dinosaur.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0038",
+      "prompt": "CRISPR is best known as a tool for doing what?",
+      "choices": [
+        "Sequencing proteins",
+        "Editing genes",
+        "Imaging neurons",
+        "Cloning organs"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "CRISPR-Cas systems are widely used to edit DNA at targeted locations.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0039",
+      "prompt": "How many hearts does an octopus have?",
+      "choices": [
+        "One",
+        "Two",
+        "Three",
+        "Four"
+      ],
+      "correctIndex": 2,
+      "difficulty": 9,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "An octopus has three hearts: two pump blood through the gills and one circulates it through the body.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0040",
+      "prompt": "The platypus belongs to which unusual mammal group?",
+      "choices": [
+        "Marsupials",
+        "Monotremes",
+        "Xenarthrans",
+        "Afrotherians"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "Monotremes, including the platypus and echidnas, are egg-laying mammals.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0041",
+      "prompt": "Who was the first president of the United States?",
+      "choices": [
+        "Thomas Jefferson",
+        "John Adams",
+        "George Washington",
+        "James Madison"
+      ],
+      "correctIndex": 2,
+      "difficulty": 1,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "George Washington served as the first U.S. president from 1789 to 1797.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0042",
+      "prompt": "In what year was the Declaration of Independence adopted?",
+      "choices": [
+        "1776",
+        "1783",
+        "1787",
+        "1789"
+      ],
+      "correctIndex": 0,
+      "difficulty": 2,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "The Continental Congress adopted the Declaration of Independence on July 4, 1776.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0043",
+      "prompt": "In what year did the American Civil War begin?",
+      "choices": [
+        "1859",
+        "1861",
+        "1863",
+        "1865"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "The Civil War began in April 1861 with the Confederate attack on Fort Sumter.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0044",
+      "prompt": "The Louisiana Purchase was made from which country in 1803?",
+      "choices": [
+        "Spain",
+        "France",
+        "Britain",
+        "Mexico"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "The United States bought the Louisiana Territory from France in 1803.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0045",
+      "prompt": "Abraham Lincoln delivered the Gettysburg Address in which year?",
+      "choices": [
+        "1861",
+        "1863",
+        "1865",
+        "1860"
+      ],
+      "correctIndex": 1,
+      "difficulty": 7,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "Lincoln delivered the Gettysburg Address on November 19, 1863.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0046",
+      "prompt": "Which 1954 Supreme Court decision declared racial segregation in public schools unconstitutional?",
+      "choices": [
+        "Plessy v. Ferguson",
+        "Brown v. Board of Education",
+        "Dred Scott v. Sandford",
+        "Loving v. Virginia"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "Brown v. Board of Education of Topeka held that segregated public schools were unconstitutional.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0047",
+      "prompt": "Which three authors wrote the Federalist Papers under the name Publius?",
+      "choices": [
+        "Jefferson, Adams, and Franklin",
+        "Hamilton, Madison, and Jay",
+        "Washington, Hamilton, and Adams",
+        "Madison, Monroe, and Jay"
+      ],
+      "correctIndex": 1,
+      "difficulty": 10,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "Alexander Hamilton, James Madison, and John Jay wrote the Federalist Papers.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0048",
+      "prompt": "The Missouri Compromise of 1820 admitted Missouri as a slave state and which territory as a free state?",
+      "choices": [
+        "Iowa",
+        "Maine",
+        "Michigan",
+        "Wisconsin"
+      ],
+      "correctIndex": 1,
+      "difficulty": 12,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "The Missouri Compromise admitted Maine as a free state and Missouri as a slave state.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0049",
+      "prompt": "The Great Wall is most closely associated with which country?",
+      "choices": [
+        "Japan",
+        "China",
+        "Mongolia",
+        "Korea"
+      ],
+      "correctIndex": 1,
+      "difficulty": 2,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "The Great Wall is a series of fortifications built across northern China.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0050",
+      "prompt": "The pyramids of Giza were built in which ancient civilization?",
+      "choices": [
+        "Mesopotamia",
+        "Egypt",
+        "Greece",
+        "Persia"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "The Giza pyramid complex was built in ancient Egypt during the Old Kingdom.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0051",
+      "prompt": "In what year did the French Revolution begin?",
+      "choices": [
+        "1776",
+        "1789",
+        "1799",
+        "1804"
+      ],
+      "correctIndex": 1,
+      "difficulty": 4,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "The French Revolution began in 1789, including the storming of the Bastille.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0052",
+      "prompt": "In what year did Ottoman forces capture Constantinople?",
+      "choices": [
+        "1204",
+        "1453",
+        "1492",
+        "1521"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "Constantinople fell to the Ottoman Empire in 1453.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0053",
+      "prompt": "In what year was Magna Carta sealed by King John of England?",
+      "choices": [
+        "1066",
+        "1215",
+        "1348",
+        "1415"
+      ],
+      "correctIndex": 1,
+      "difficulty": 7,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "King John sealed Magna Carta at Runnymede in 1215.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0054",
+      "prompt": "In what year did the Berlin Wall fall?",
+      "choices": [
+        "1987",
+        "1989",
+        "1991",
+        "1985"
+      ],
+      "correctIndex": 1,
+      "difficulty": 9,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "The Berlin Wall opened on November 9, 1989.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0055",
+      "prompt": "The Peace of Westphalia, often linked to the modern state system, was signed in which year?",
+      "choices": [
+        "1555",
+        "1648",
+        "1713",
+        "1815"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "The Peace of Westphalia was signed in 1648, ending the Thirty Years' War.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0056",
+      "prompt": "In what year was the Rosetta Stone discovered?",
+      "choices": [
+        "1799",
+        "1822",
+        "1768",
+        "1801"
+      ],
+      "correctIndex": 0,
+      "difficulty": 12,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "French soldiers found the Rosetta Stone in Egypt in 1799; Champollion deciphered it later.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0057",
+      "prompt": "In The Wizard of Oz, what color are Dorothy's slippers in the 1939 film?",
+      "choices": [
+        "Silver",
+        "Ruby",
+        "Gold",
+        "Emerald"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "The 1939 film changed the book's silver shoes to ruby slippers.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0058",
+      "prompt": "Who directed the 1997 film Titanic?",
+      "choices": [
+        "Steven Spielberg",
+        "James Cameron",
+        "Ridley Scott",
+        "Ron Howard"
+      ],
+      "correctIndex": 1,
+      "difficulty": 2,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "James Cameron wrote and directed Titanic.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0059",
+      "prompt": "In what year was the original Star Wars film released?",
+      "choices": [
+        "1975",
+        "1977",
+        "1980",
+        "1983"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Star Wars, later subtitled A New Hope, was released in 1977.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0060",
+      "prompt": "Who directed the 1993 film Jurassic Park?",
+      "choices": [
+        "George Lucas",
+        "Steven Spielberg",
+        "James Cameron",
+        "Robert Zemeckis"
+      ],
+      "correctIndex": 1,
+      "difficulty": 4,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Steven Spielberg directed Jurassic Park.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0061",
+      "prompt": "Which film won the Academy Award for Best Picture at the 2020 Oscars?",
+      "choices": [
+        "1917",
+        "Joker",
+        "Parasite",
+        "Once Upon a Time in Hollywood"
+      ],
+      "correctIndex": 2,
+      "difficulty": 6,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Bong Joon-ho's Parasite won Best Picture at the 92nd Academy Awards in 2020.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0062",
+      "prompt": "Who directed The Godfather, released in 1972?",
+      "choices": [
+        "Martin Scorsese",
+        "Francis Ford Coppola",
+        "Sidney Lumet",
+        "Brian De Palma"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Francis Ford Coppola directed The Godfather.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0063",
+      "prompt": "Who directed Citizen Kane?",
+      "choices": [
+        "Orson Welles",
+        "John Ford",
+        "Howard Hawks",
+        "Billy Wilder"
+      ],
+      "correctIndex": 0,
+      "difficulty": 10,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Orson Welles co-wrote, directed, and starred in Citizen Kane.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0064",
+      "prompt": "Which 1927 film is widely regarded as the first feature-length talking picture?",
+      "choices": [
+        "The Jazz Singer",
+        "Metropolis",
+        "Sunrise",
+        "Wings"
+      ],
+      "correctIndex": 0,
+      "difficulty": 12,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "The Jazz Singer (1927) is widely cited as the first feature-length talkie.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0065",
+      "prompt": "Which long-running animated series is set in Springfield?",
+      "choices": [
+        "Family Guy",
+        "The Simpsons",
+        "South Park",
+        "King of the Hill"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "The Simpsons is set in the fictional town of Springfield.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0066",
+      "prompt": "What is the name of the coffee shop in the sitcom Friends?",
+      "choices": [
+        "Central Perk",
+        "Monk's Cafe",
+        "MacLaren's",
+        "The Max"
+      ],
+      "correctIndex": 0,
+      "difficulty": 2,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "The Friends characters regularly meet at Central Perk.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0067",
+      "prompt": "What is the name of the chemistry teacher protagonist in Breaking Bad?",
+      "choices": [
+        "Jesse Pinkman",
+        "Walter White",
+        "Saul Goodman",
+        "Hank Schrader"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "Walter White is the high-school chemistry teacher at the center of Breaking Bad.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0068",
+      "prompt": "Game of Thrones originally aired on which network?",
+      "choices": [
+        "AMC",
+        "HBO",
+        "Showtime",
+        "Netflix"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "Game of Thrones premiered on HBO in 2011.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0069",
+      "prompt": "The U.S. version of The Office is filmed in which mockumentary style?",
+      "choices": [
+        "Single-camera mockumentary",
+        "Live multi-camera sitcom",
+        "Animated anthology",
+        "Soap opera"
+      ],
+      "correctIndex": 0,
+      "difficulty": 7,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "The Office uses a single-camera mockumentary format with talking-head interviews.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0070",
+      "prompt": "Who co-created Twin Peaks with Mark Frost?",
+      "choices": [
+        "David Lynch",
+        "David Chase",
+        "J.J. Abrams",
+        "Aaron Sorkin"
+      ],
+      "correctIndex": 0,
+      "difficulty": 8,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "David Lynch and Mark Frost co-created Twin Peaks.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0071",
+      "prompt": "I Love Lucy starred which actress as Lucy Ricardo?",
+      "choices": [
+        "Lucille Ball",
+        "Mary Tyler Moore",
+        "Betty White",
+        "Carol Burnett"
+      ],
+      "correctIndex": 0,
+      "difficulty": 10,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "Lucille Ball played Lucy Ricardo opposite Desi Arnaz.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0072",
+      "prompt": "The Wire is set primarily in which U.S. city?",
+      "choices": [
+        "Philadelphia",
+        "Baltimore",
+        "Detroit",
+        "Chicago"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "The Wire is set in Baltimore, Maryland.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0073",
+      "prompt": "What is the capital of France?",
+      "choices": [
+        "Lyon",
+        "Marseille",
+        "Paris",
+        "Nice"
+      ],
+      "correctIndex": 2,
+      "difficulty": 1,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Paris is the capital of France.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0074",
+      "prompt": "What is the capital of Japan?",
+      "choices": [
+        "Osaka",
+        "Kyoto",
+        "Tokyo",
+        "Yokohama"
+      ],
+      "correctIndex": 2,
+      "difficulty": 2,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Tokyo is the capital of Japan.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0075",
+      "prompt": "What is the capital of Australia?",
+      "choices": [
+        "Sydney",
+        "Melbourne",
+        "Canberra",
+        "Brisbane"
+      ],
+      "correctIndex": 2,
+      "difficulty": 3,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Canberra is the capital of Australia.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0076",
+      "prompt": "What is the capital of Canada?",
+      "choices": [
+        "Toronto",
+        "Vancouver",
+        "Montreal",
+        "Ottawa"
+      ],
+      "correctIndex": 3,
+      "difficulty": 4,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Ottawa is the capital of Canada.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0077",
+      "prompt": "What is the highest mountain above sea level?",
+      "choices": [
+        "K2",
+        "Mount Everest",
+        "Kangchenjunga",
+        "Denali"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Mount Everest is Earth's highest mountain above sea level.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0078",
+      "prompt": "What is the capital of Brazil?",
+      "choices": [
+        "Rio de Janeiro",
+        "Sao Paulo",
+        "Brasilia",
+        "Salvador"
+      ],
+      "correctIndex": 2,
+      "difficulty": 7,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Brasilia has been Brazil's capital since 1960.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0079",
+      "prompt": "What is the capital of Turkey?",
+      "choices": [
+        "Istanbul",
+        "Ankara",
+        "Izmir",
+        "Bursa"
+      ],
+      "correctIndex": 1,
+      "difficulty": 9,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Ankara is the capital of Turkey; Istanbul is the largest city.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0080",
+      "prompt": "The ancient city of Petra is located in which country?",
+      "choices": [
+        "Egypt",
+        "Jordan",
+        "Syria",
+        "Lebanon"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Petra is an archaeological site in southern Jordan.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0081",
+      "prompt": "How many players does each soccer team have on the field at the start of a match?",
+      "choices": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "correctIndex": 2,
+      "difficulty": 1,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "Each soccer team starts with 11 players, including the goalkeeper.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0082",
+      "prompt": "How often are the Summer Olympic Games normally held?",
+      "choices": [
+        "Every 2 years",
+        "Every 3 years",
+        "Every 4 years",
+        "Every 5 years"
+      ],
+      "correctIndex": 2,
+      "difficulty": 2,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The Summer Olympics are held every four years.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0083",
+      "prompt": "How many players from each basketball team are on the court at once?",
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "Each basketball team has five players on the court at a time.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0084",
+      "prompt": "The Super Bowl is the championship game of which league?",
+      "choices": [
+        "NFL",
+        "NBA",
+        "MLB",
+        "NHL"
+      ],
+      "correctIndex": 0,
+      "difficulty": 4,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The Super Bowl is the championship game of the National Football League.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0085",
+      "prompt": "Wimbledon is a championship in which sport?",
+      "choices": [
+        "Golf",
+        "Tennis",
+        "Cricket",
+        "Rowing"
+      ],
+      "correctIndex": 1,
+      "difficulty": 6,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The Championships, Wimbledon, is a tennis tournament held in London.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0086",
+      "prompt": "Jesse Owens won four gold medals at which Olympic Games?",
+      "choices": [
+        "1932 Los Angeles",
+        "1936 Berlin",
+        "1948 London",
+        "1928 Amsterdam"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "Jesse Owens won four gold medals at the 1936 Berlin Olympics.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0087",
+      "prompt": "The Tour de France is a famous competition in which sport?",
+      "choices": [
+        "Cycling",
+        "Running",
+        "Motorsport",
+        "Sailing"
+      ],
+      "correctIndex": 0,
+      "difficulty": 9,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The Tour de France is a multi-stage bicycle race.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0088",
+      "prompt": "In which city were the first modern Olympic Games held in 1896?",
+      "choices": [
+        "Paris",
+        "Athens",
+        "London",
+        "Rome"
+      ],
+      "correctIndex": 1,
+      "difficulty": 12,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The first modern Olympics were held in Athens in 1896.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0089",
+      "prompt": "Who wrote Romeo and Juliet?",
+      "choices": [
+        "Christopher Marlowe",
+        "William Shakespeare",
+        "Ben Jonson",
+        "John Milton"
+      ],
+      "correctIndex": 1,
+      "difficulty": 1,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "William Shakespeare wrote Romeo and Juliet.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0090",
+      "prompt": "Who wrote the Harry Potter series?",
+      "choices": [
+        "J.R.R. Tolkien",
+        "J.K. Rowling",
+        "C.S. Lewis",
+        "Philip Pullman"
+      ],
+      "correctIndex": 1,
+      "difficulty": 2,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "J.K. Rowling wrote the Harry Potter novels.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0091",
+      "prompt": "Who wrote the novel Nineteen Eighty-Four?",
+      "choices": [
+        "Aldous Huxley",
+        "George Orwell",
+        "Ray Bradbury",
+        "H.G. Wells"
+      ],
+      "correctIndex": 1,
+      "difficulty": 3,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "George Orwell published Nineteen Eighty-Four in 1949.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0092",
+      "prompt": "Who wrote Pride and Prejudice?",
+      "choices": [
+        "Charlotte Bronte",
+        "Jane Austen",
+        "Emily Bronte",
+        "George Eliot"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "Jane Austen published Pride and Prejudice in 1813.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0093",
+      "prompt": "Who wrote Moby-Dick?",
+      "choices": [
+        "Herman Melville",
+        "Nathaniel Hawthorne",
+        "Mark Twain",
+        "Edgar Allan Poe"
+      ],
+      "correctIndex": 0,
+      "difficulty": 6,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "Herman Melville published Moby-Dick in 1851.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0094",
+      "prompt": "Who wrote One Hundred Years of Solitude?",
+      "choices": [
+        "Jorge Luis Borges",
+        "Gabriel Garcia Marquez",
+        "Mario Vargas Llosa",
+        "Isabel Allende"
+      ],
+      "correctIndex": 1,
+      "difficulty": 8,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "Gabriel Garcia Marquez published One Hundred Years of Solitude in 1967.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0095",
+      "prompt": "Who wrote the novel Beloved?",
+      "choices": [
+        "Toni Morrison",
+        "Alice Walker",
+        "Maya Angelou",
+        "Zora Neale Hurston"
+      ],
+      "correctIndex": 0,
+      "difficulty": 10,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "Toni Morrison published Beloved in 1987.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0096",
+      "prompt": "Who wrote the 1922 novel Ulysses?",
+      "choices": [
+        "Virginia Woolf",
+        "James Joyce",
+        "T.S. Eliot",
+        "Ezra Pound"
+      ],
+      "correctIndex": 1,
+      "difficulty": 12,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "James Joyce published Ulysses in 1922.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0097",
+      "prompt": "Who released the 1995 album Jagged Little Pill?",
+      "choices": [
+        "Alanis Morissette",
+        "Sheryl Crow",
+        "Fiona Apple",
+        "Jewel"
+      ],
+      "correctIndex": 0,
+      "difficulty": 4,
+      "categoryId": "music-90s",
+      "categoryPath": [
+        "Music",
+        "90s Music"
+      ],
+      "explanation": "Alanis Morissette released Jagged Little Pill in 1995.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0098",
+      "prompt": "Who played Tony Soprano in The Sopranos?",
+      "choices": [
+        "James Gandolfini",
+        "Edie Falco",
+        "Michael Imperioli",
+        "Lorraine Bracco"
+      ],
+      "correctIndex": 0,
+      "difficulty": 4,
+      "categoryId": "film-television",
+      "categoryPath": [
+        "Film & TV",
+        "Television"
+      ],
+      "explanation": "James Gandolfini played Tony Soprano.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0099",
+      "prompt": "What is the name of the galaxy that contains Earth?",
+      "choices": [
+        "Andromeda",
+        "Milky Way",
+        "Triangulum",
+        "Whirlpool"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Earth is in the Milky Way galaxy.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0100",
+      "prompt": "Who wrote The Great Gatsby?",
+      "choices": [
+        "Ernest Hemingway",
+        "F. Scott Fitzgerald",
+        "John Steinbeck",
+        "William Faulkner"
+      ],
+      "correctIndex": 1,
+      "difficulty": 5,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "F. Scott Fitzgerald published The Great Gatsby in 1925.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0101",
+      "prompt": "Which U.S. president completed the Louisiana Purchase?",
+      "choices": [
+        "George Washington",
+        "John Adams",
+        "Thomas Jefferson",
+        "James Madison"
+      ],
+      "correctIndex": 2,
+      "difficulty": 7,
+      "categoryId": "history-us",
+      "categoryPath": [
+        "History",
+        "US History"
+      ],
+      "explanation": "Thomas Jefferson was president when the United States purchased Louisiana from France in 1803.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0102",
+      "prompt": "What is the capital of Egypt?",
+      "choices": [
+        "Alexandria",
+        "Cairo",
+        "Giza",
+        "Luxor"
+      ],
+      "correctIndex": 1,
+      "difficulty": 7,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Cairo is the capital of Egypt.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0103",
+      "prompt": "How many rings appear on the Olympic flag?",
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "correctIndex": 1,
+      "difficulty": 7,
+      "categoryId": "sports",
+      "categoryPath": [
+        "Sports"
+      ],
+      "explanation": "The Olympic flag has five interlocking rings.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0104",
+      "prompt": "Which 1966 Beach Boys album is often ranked among the greatest rock records?",
+      "choices": [
+        "Pet Sounds",
+        "Smile",
+        "Sunflower",
+        "Holland"
+      ],
+      "correctIndex": 0,
+      "difficulty": 9,
+      "categoryId": "music-classic-rock-pop",
+      "categoryPath": [
+        "Music",
+        "Classic Rock & Pop"
+      ],
+      "explanation": "The Beach Boys released Pet Sounds in 1966.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0105",
+      "prompt": "What is the largest living species of shark?",
+      "choices": [
+        "Great white shark",
+        "Tiger shark",
+        "Whale shark",
+        "Hammerhead shark"
+      ],
+      "correctIndex": 2,
+      "difficulty": 9,
+      "categoryId": "science-biology",
+      "categoryPath": [
+        "Science & Nature",
+        "Biology & Animals"
+      ],
+      "explanation": "The whale shark is the largest living shark and the largest living fish.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0106",
+      "prompt": "Who directed the 1994 film Pulp Fiction?",
+      "choices": [
+        "Quentin Tarantino",
+        "Martin Scorsese",
+        "Guy Ritchie",
+        "Robert Rodriguez"
+      ],
+      "correctIndex": 0,
+      "difficulty": 9,
+      "categoryId": "film-movies",
+      "categoryPath": [
+        "Film & TV",
+        "Movies"
+      ],
+      "explanation": "Quentin Tarantino wrote and directed Pulp Fiction.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0107",
+      "prompt": "Who is commonly regarded as the first emperor of Rome?",
+      "choices": [
+        "Julius Caesar",
+        "Augustus",
+        "Nero",
+        "Trajan"
+      ],
+      "correctIndex": 1,
+      "difficulty": 10,
+      "categoryId": "history-world",
+      "categoryPath": [
+        "History",
+        "World History"
+      ],
+      "explanation": "Augustus, born Octavian, became the first Roman emperor in 27 BCE.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0108",
+      "prompt": "What is the title of Taylor Swift's 2012 album?",
+      "choices": [
+        "Speak Now",
+        "Red",
+        "1989",
+        "Fearless"
+      ],
+      "correctIndex": 1,
+      "difficulty": 11,
+      "categoryId": "music-taylor-swift",
+      "categoryPath": [
+        "Music",
+        "Taylor Swift"
+      ],
+      "explanation": "Taylor Swift released Red in 2012.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0109",
+      "prompt": "What is the capital of New Zealand?",
+      "choices": [
+        "Auckland",
+        "Christchurch",
+        "Wellington",
+        "Queenstown"
+      ],
+      "correctIndex": 2,
+      "difficulty": 11,
+      "categoryId": "geography-capitals",
+      "categoryPath": [
+        "Geography",
+        "World Capitals & Landmarks"
+      ],
+      "explanation": "Wellington is the capital of New Zealand; Auckland is the largest city.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0110",
+      "prompt": "Who wrote the 1952 novel Invisible Man?",
+      "choices": [
+        "Ralph Ellison",
+        "Richard Wright",
+        "James Baldwin",
+        "Langston Hughes"
+      ],
+      "correctIndex": 0,
+      "difficulty": 11,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "Ralph Ellison published Invisible Man in 1952.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0111",
+      "prompt": "Which planet is closest to the Sun?",
+      "choices": [
+        "Venus",
+        "Mercury",
+        "Mars",
+        "Earth"
+      ],
+      "correctIndex": 1,
+      "difficulty": 4,
+      "categoryId": "science-space",
+      "categoryPath": [
+        "Science & Nature",
+        "Space & Astronomy"
+      ],
+      "explanation": "Mercury is the closest planet to the Sun.",
+      "source": "Original (verified)"
+    },
+    {
+      "id": "q-0112",
+      "prompt": "Who wrote the play Hamlet?",
+      "choices": [
+        "William Shakespeare",
+        "Christopher Marlowe",
+        "Oscar Wilde",
+        "George Bernard Shaw"
+      ],
+      "correctIndex": 0,
+      "difficulty": 4,
+      "categoryId": "books",
+      "categoryPath": [
+        "Books & Literature"
+      ],
+      "explanation": "William Shakespeare wrote Hamlet.",
+      "source": "Original (verified)"
+    }
+  ]
+}
