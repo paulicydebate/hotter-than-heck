@@ -1,5 +1,5 @@
 import { utcDateKey } from './rng'
-import type { Profile } from './types'
+import type { BadgeId, DailyResult, Profile, RunState } from './types'
 
 const STORAGE_KEY = '99percent-v1'
 
@@ -30,6 +30,55 @@ export function emptyProfile(): Profile {
   }
 }
 
+function migrateBadge(id: string): BadgeId | null {
+  if (id === 'no-lifelines') return 'no-edges'
+  if (id === 'all-lifelines') return 'all-edges'
+  return id as BadgeId
+}
+
+type LegacyEdges = {
+  fifty?: boolean
+  double?: boolean
+  swap?: boolean
+  corner?: boolean
+}
+
+function migrateEdgesUsed(
+  current: RunState['edgesUsed'] | DailyResult['edgesUsed'] | undefined,
+  legacy?: LegacyEdges,
+): RunState['edgesUsed'] {
+  if (current) {
+    return {
+      corner: Boolean(current.corner),
+      double: Boolean(current.double),
+      swap: Boolean(current.swap),
+    }
+  }
+  return {
+    corner: Boolean(legacy?.fifty || legacy?.corner),
+    double: Boolean(legacy?.double),
+    swap: Boolean(legacy?.swap),
+  }
+}
+
+function migrateRun(run: RunState | null | undefined): RunState | null {
+  if (!run) return null
+  const legacy = run as RunState & { lifelinesUsed?: LegacyEdges }
+  return {
+    ...run,
+    edgesUsed: migrateEdgesUsed(run.edgesUsed, legacy.lifelinesUsed),
+    cornerCutActive: Boolean(run.cornerCutActive),
+  }
+}
+
+function migrateDailyResult(result: DailyResult): DailyResult {
+  const legacy = result as DailyResult & { lifelinesUsed?: LegacyEdges }
+  return {
+    ...result,
+    edgesUsed: migrateEdgesUsed(result.edgesUsed, legacy.lifelinesUsed),
+  }
+}
+
 export function loadProfile(): Profile {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -40,6 +89,11 @@ export function loadProfile(): Profile {
       ...emptyProfile(),
       ...parsed,
       stats: { ...emptyProfile().stats, ...parsed.stats },
+      badges: (parsed.badges ?? []).map(migrateBadge).filter((id): id is BadgeId => Boolean(id)),
+      dailyResults: Object.fromEntries(
+        Object.entries(parsed.dailyResults ?? {}).map(([key, result]) => [key, migrateDailyResult(result)]),
+      ),
+      activeRun: migrateRun(parsed.activeRun),
     }
   } catch {
     return emptyProfile()

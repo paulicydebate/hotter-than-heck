@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { playSound, unlockAudio } from './lib/audio'
 import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
+import { ONE_VS_X_EDGES, SOLO_EDGES } from './lib/edges'
 import { commitFinishedRun } from './lib/progress'
 import { formatCountdown, msUntilUtcMidnight, utcDateKey } from './lib/rng'
 import {
@@ -28,8 +29,8 @@ import {
   revealLocked,
   selectChoice,
   tickRun,
+  applyCornerCutter,
   applyDouble,
-  applyFifty,
   applySwap,
 } from './game/engine'
 import { LowPolyBackdrop } from './ui/LowPolyBackdrop'
@@ -315,16 +316,16 @@ export default function App() {
             onQuit={quitRun}
             onChoice={handleChoice}
             onContinue={handleContinue}
-            onFifty={() => {
-              playSound('lifeline', profile.muted)
-              setRun(applyFifty(run))
+            onCorner={() => {
+              playSound('edge', profile.muted)
+              setRun(applyCornerCutter(run))
             }}
             onDouble={() => {
-              playSound('lifeline', profile.muted)
+              playSound('edge', profile.muted)
               setRun(applyDouble(run))
             }}
             onSwap={() => {
-              playSound('lifeline', profile.muted)
+              playSound('edge', profile.muted)
               const swapped = applySwap(run, reserve)
               setReserve(swapped.reserve)
               setRun(swapped.run)
@@ -400,7 +401,7 @@ function HomeView(props: {
       <p className="muted">Daily ladder · {props.dateKey} UTC</p>
       <h1>Climb today&apos;s 12. See how rare you are.</h1>
       <p>
-        Same questions for everyone until midnight UTC. No account required. Lifelines once per run.
+        Same questions for everyone until midnight UTC. No account required. Edges once per run.
       </p>
       <div className="hero-actions">
         {props.hasActive ? (
@@ -436,10 +437,13 @@ function GameView(props: {
   onQuit: () => void
   onChoice: (index: number) => void
   onContinue: () => void
-  onFifty: () => void
+  onCorner: () => void
   onDouble: () => void
   onSwap: () => void
 }) {
+  const corner = SOLO_EDGES.find((edge) => edge.id === 'corner')!
+  const double = SOLO_EDGES.find((edge) => edge.id === 'double')!
+  const swap = SOLO_EDGES.find((edge) => edge.id === 'swap')!
   const question = currentQuestion(props.run)
   const total = props.run.questions.length
   const seconds = Math.ceil(props.run.remainingMs / 1000)
@@ -478,7 +482,10 @@ function GameView(props: {
               <span className="pill">{props.run.score.toLocaleString()} pts</span>
             </div>
             <h2>{question.prompt}</h2>
-            <div className="choice-grid">
+            <div
+              className={`choice-grid ${props.run.cornerCutActive ? 'corner-cut' : ''}`}
+              data-cut={props.run.cornerCutActive ? props.run.eliminated.join('-') : undefined}
+            >
               {question.choices.map((choice, index) => {
                 const eliminated = props.run.eliminated.includes(index)
                 const missed = props.run.firstMissIndex === index
@@ -487,11 +494,14 @@ function GameView(props: {
                 const isCorrect = index === question.correctIndex
                 const className = [
                   'choice',
+                  `choice-${LETTERS[index].toLowerCase()}`,
                   selected ? 'selected' : '',
                   props.run.phase === 'locked' && selected ? 'locked' : '',
                   reveal && isCorrect ? 'correct' : '',
                   reveal && selected && !isCorrect ? 'wrong' : '',
                   missed ? 'missed' : '',
+                  eliminated ? 'eliminated' : '',
+                  eliminated && props.run.cornerCutActive ? 'cut' : '',
                 ].join(' ')
                 return (
                   <button
@@ -499,6 +509,7 @@ function GameView(props: {
                     className={className}
                     disabled={eliminated || missed || props.run.phase !== 'answering'}
                     onClick={() => props.onChoice(index)}
+                    aria-label={`${LETTERS[index]}. ${choice}`}
                   >
                     <span className="letter">{LETTERS[index]}</span>
                     <span>{choice}</span>
@@ -506,6 +517,9 @@ function GameView(props: {
                 )
               })}
             </div>
+            {props.run.cornerCutActive && props.run.phase === 'answering' && (
+              <p className="cut-note">Corner Cutter removed the opposite diagonal.</p>
+            )}
           </section>
 
           {props.run.lastOutcome === 'dip' && props.run.phase === 'answering' && (
@@ -541,17 +555,32 @@ function GameView(props: {
             </div>
           )}
 
-          <div className="lifelines">
-            <button className={`lifeline ${props.run.lifelinesUsed.fifty ? 'used' : ''}`} disabled={props.run.phase !== 'answering' || props.run.lifelinesUsed.fifty} onClick={props.onFifty}>
-              50 / 50
-              <small>Drop two wrongs</small>
+          <div className="edges" aria-label="Edges">
+            <button
+              className={`edge ${props.run.edgesUsed.corner ? 'used' : ''}`}
+              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.corner}
+              onClick={props.onCorner}
+              title={corner.description}
+            >
+              {corner.name}
+              <small>Cut opposite diagonal</small>
             </button>
-            <button className={`lifeline ${props.run.lifelinesUsed.double ? 'used' : ''} ${props.run.doubleDipArmed ? 'armed' : ''}`} disabled={props.run.phase !== 'answering' || props.run.lifelinesUsed.double} onClick={props.onDouble}>
-              Double Dip
+            <button
+              className={`edge ${props.run.edgesUsed.double ? 'used' : ''} ${props.run.doubleDipArmed ? 'armed' : ''}`}
+              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.double}
+              onClick={props.onDouble}
+              title={double.description}
+            >
+              {double.name}
               <small>Two guesses</small>
             </button>
-            <button className={`lifeline ${props.run.lifelinesUsed.swap ? 'used' : ''}`} disabled={props.run.phase !== 'answering' || props.run.lifelinesUsed.swap} onClick={props.onSwap}>
-              Swap
+            <button
+              className={`edge ${props.run.edgesUsed.swap ? 'used' : ''}`}
+              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.swap}
+              onClick={props.onSwap}
+              title={swap.description}
+            >
+              {swap.name}
               <small>Same tier</small>
             </button>
           </div>
@@ -741,10 +770,19 @@ function ArenaView({ elo, rankName }: { elo: number; rankName: string }) {
       <div className="preview-card">
         <h3>Head-to-Head</h3>
         <p className="muted">Two players, same ladder slice, Elo updates after the match. Your preview rating is {elo} · {rankName}.</p>
+        <p className="muted" style={{ marginTop: 8 }}>Solo Edges stay available: Corner Cutter, Double Dip, and Swap Question.</p>
       </div>
       <div className="preview-card">
         <h3>1 vs 100 Live</h3>
-        <p className="muted">Scheduled elimination lobbies with a full field of real players. If a seat is empty, it stays empty.</p>
+        <p className="muted">Scheduled elimination lobbies with a full field of real players. If a seat is empty, it stays empty. 1 vs X adds three signature Edges.</p>
+        <div className="edge-preview-grid">
+          {ONE_VS_X_EDGES.map((edge) => (
+            <div className="edge-preview" key={edge.id}>
+              <strong>{edge.name}</strong>
+              <p className="muted">{edge.description}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

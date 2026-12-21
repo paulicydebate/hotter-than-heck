@@ -28,7 +28,7 @@ export type QuestionBank = {
 
 export type RunMode = 'daily' | 'endless' | 'category'
 
-export type LifelineId = 'fifty' | 'double' | 'swap'
+export type EdgeId = 'corner' | 'double' | 'swap'
 
 export type Phase = 'answering' | 'locked' | 'reveal' | 'ended'
 
@@ -59,7 +59,8 @@ export type RunState = {
   phase: Phase
   selectedIndex: number | null
   eliminated: number[]
-  lifelinesUsed: Record<LifelineId, boolean>
+  edgesUsed: Record<EdgeId, boolean>
+  cornerCutActive: boolean
   doubleDipArmed: boolean
   firstMissIndex: number | null
   remainingMs: number
@@ -90,7 +91,7 @@ export type DailyResult = {
   completedAll: boolean
   shareText: string
   answers: AnswerRecord[]
-  lifelinesUsed: Record<LifelineId, boolean>
+  edgesUsed: Record<EdgeId, boolean>
   finishedAt: string
 }
 
@@ -106,7 +107,7 @@ export type CategoryResult = {
 export type BadgeId =
   | 'first-ladder'
   | 'flawless-12'
-  | 'no-lifelines'
+  | 'no-edges'
   | 'speed-demon'
   | 'streak-3'
   | 'niche-specialist'
@@ -116,7 +117,7 @@ export type BadgeId =
   | 'category-perfect'
   | 'practice-50'
   | 'the-one'
-  | 'all-lifelines'
+  | 'all-edges'
   | 'daily-devotee'
 
 export type Profile = {

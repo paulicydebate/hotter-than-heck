@@ -11,7 +11,7 @@ export type BadgeDef = {
 export const BADGES: BadgeDef[] = [
   { id: 'first-ladder', name: 'First Ladder', description: 'Finish your first Daily Ladder.', icon: '①' },
   { id: 'flawless-12', name: 'Flawless 12', description: 'Clear all 12 rungs of a Daily Ladder.', icon: '12' },
-  { id: 'no-lifelines', name: 'No Lifelines', description: 'Finish a Daily Ladder without using a lifeline.', icon: '∅' },
+  { id: 'no-edges', name: 'No Edges Used', description: 'Finish a Daily Ladder without using an Edge.', icon: '∅' },
   { id: 'speed-demon', name: 'Speed Demon', description: 'Average under 8 seconds on a finished Daily Ladder.', icon: '»' },
   { id: 'streak-3', name: '3-Day Streak', description: 'Play the Daily Ladder three days in a row.', icon: '3' },
   { id: 'niche-specialist', name: 'Niche Specialist', description: 'Complete five different category dailies.', icon: '◈' },
@@ -21,7 +21,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'category-perfect', name: 'Perfect Five', description: 'Go 5/5 on a category daily.', icon: '★' },
   { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Endless mode.', icon: '∞' },
   { id: 'the-one', name: 'The One', description: 'Reach the Top 1% rank tier.', icon: '1%' },
-  { id: 'all-lifelines', name: 'Full Kit', description: 'Use all three lifelines in a single run.', icon: '3×' },
+  { id: 'all-edges', name: 'Full Kit', description: 'Use all three Edges in a single run.', icon: '3×' },
   { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Ladders.', icon: '7' },
 ]
 
@@ -51,16 +51,16 @@ export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {
       run.answers.some((answer) => answer.usedDoubleDip && answer.correct),
     )
     grant(
-      'all-lifelines',
-      run.lifelinesUsed.fifty && run.lifelinesUsed.double && run.lifelinesUsed.swap,
+      'all-edges',
+      run.edgesUsed.corner && run.edgesUsed.double && run.edgesUsed.swap,
     )
 
     if (run.mode === 'daily') {
       grant('flawless-12', run.rungReached >= 12 && run.endedReason === 'complete')
       grant('final-boss', run.index >= 11 || run.rungReached >= 11)
       grant(
-        'no-lifelines',
-        !run.lifelinesUsed.fifty && !run.lifelinesUsed.double && !run.lifelinesUsed.swap,
+        'no-edges',
+        !run.edgesUsed.corner && !run.edgesUsed.double && !run.edgesUsed.swap,
       )
       grant('speed-demon', run.answers.length > 0 && averageAnswerMs(run.answers) < 8000)
     }

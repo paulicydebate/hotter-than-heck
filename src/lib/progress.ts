@@ -52,7 +52,7 @@ export function commitFinishedRun(profile: Profile, run: RunState): { profile: P
         answers: run.answers,
       }),
       answers: run.answers,
-      lifelinesUsed: run.lifelinesUsed,
+      edgesUsed: run.edgesUsed,
       finishedAt: new Date().toISOString(),
     }
   }

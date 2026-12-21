@@ -1,6 +1,7 @@
+import { cornerCutterEliminations } from '../lib/edges'
 import { QUESTION_MS, scoreQuestion } from '../lib/score'
 import { takeSwapQuestion } from '../lib/select'
-import type { LifelineId, Question, RunMode, RunState } from '../lib/types'
+import type { EdgeId, Question, RunMode, RunState } from '../lib/types'
 
 export function createRun(options: {
   mode: RunMode
@@ -21,7 +22,8 @@ export function createRun(options: {
       phase: 'answering',
       selectedIndex: null,
       eliminated: [],
-      lifelinesUsed: { fifty: false, double: false, swap: false },
+      edgesUsed: { corner: false, double: false, swap: false },
+      cornerCutActive: false,
       doubleDipArmed: false,
       firstMissIndex: null,
       remainingMs: QUESTION_MS,
@@ -89,26 +91,23 @@ export function revealLocked(run: RunState): RunState {
   return finishQuestion(run, correct, run.selectedIndex, correct ? 'correct' : 'wrong')
 }
 
-export function applyFifty(run: RunState): RunState {
-  if (run.phase !== 'answering' || run.lifelinesUsed.fifty) return run
+export function applyCornerCutter(run: RunState): RunState {
+  if (run.phase !== 'answering' || run.edgesUsed.corner) return run
   const question = currentQuestion(run)
-  const wrong = [0, 1, 2, 3].filter(
-    (index) => index !== question.correctIndex && index !== run.firstMissIndex,
-  )
-  const shuffled = [...wrong].sort(() => Math.random() - 0.5)
   return {
     ...run,
-    eliminated: shuffled.slice(0, 2),
-    lifelinesUsed: { ...run.lifelinesUsed, fifty: true },
+    eliminated: cornerCutterEliminations(question.correctIndex),
+    cornerCutActive: true,
+    edgesUsed: { ...run.edgesUsed, corner: true },
   }
 }
 
 export function applyDouble(run: RunState): RunState {
-  if (run.phase !== 'answering' || run.lifelinesUsed.double) return run
+  if (run.phase !== 'answering' || run.edgesUsed.double) return run
   return {
     ...run,
     doubleDipArmed: true,
-    lifelinesUsed: { ...run.lifelinesUsed, double: true },
+    edgesUsed: { ...run.edgesUsed, double: true },
   }
 }
 
@@ -116,7 +115,7 @@ export function applySwap(
   run: RunState,
   reserve: Question[],
 ): { run: RunState; reserve: Question[] } {
-  if (run.phase !== 'answering' || run.lifelinesUsed.swap) return { run, reserve }
+  if (run.phase !== 'answering' || run.edgesUsed.swap) return { run, reserve }
   const used = new Set(run.questions.map((question) => question.id))
   const swapped = takeSwapQuestion(reserve, currentQuestion(run), used)
   if (!swapped.next) return { run, reserve }
@@ -134,9 +133,10 @@ export function applySwap(
       remainingMs: run.questionDurationMs,
       responseMs: null,
       lastBreakdown: null,
+      cornerCutActive: false,
       questionStartedAt: Date.now(),
       usedSwapThisQuestion: true,
-      lifelinesUsed: { ...run.lifelinesUsed, swap: true },
+      edgesUsed: { ...run.edgesUsed, swap: true },
     },
   }
 }
@@ -158,6 +158,7 @@ export function advanceAfterReveal(run: RunState): RunState {
     remainingMs: run.questionDurationMs,
     responseMs: null,
     lastBreakdown: null,
+    cornerCutActive: false,
     lastOutcome: null,
     usedSwapThisQuestion: false,
     usedDoubleThisQuestion: false,
@@ -242,6 +243,6 @@ function finishQuestion(
   }
 }
 
-export function lifelineAvailable(run: RunState, id: LifelineId): boolean {
-  return run.phase === 'answering' && !run.lifelinesUsed[id]
+export function edgeAvailable(run: RunState, id: EdgeId): boolean {
+  return run.phase === 'answering' && !run.edgesUsed[id]
 }

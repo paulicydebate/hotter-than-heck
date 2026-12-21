@@ -33,7 +33,7 @@ export async function unlockAudio(): Promise<void> {
 }
 
 export function playSound(
-  kind: 'select' | 'lock' | 'correct' | 'wrong' | 'lifeline' | 'win' | 'tick',
+  kind: 'select' | 'lock' | 'correct' | 'wrong' | 'edge' | 'win' | 'tick',
   muted: boolean,
 ): void {
   if (muted) return
@@ -52,7 +52,7 @@ export function playSound(
     case 'wrong':
       beep(196, 0.16, 'sawtooth', 0.035)
       break
-    case 'lifeline':
+    case 'edge':
       beep(440, 0.07, 'triangle', 0.04)
       beep(660, 0.1, 'triangle', 0.04, 0.07)
       break
