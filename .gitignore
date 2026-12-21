@@ -25,3 +25,7 @@ dist-ssr
 
 # Worker assets and local Durable Object state
 .wrangler/
+
+# Private trivia content and backup copies
+question-bank*.json
+Hotter-Than-Heck-Private-Banks*.zip
