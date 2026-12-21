@@ -217,8 +217,9 @@ function finishQuestion(
   ]
 
   const lastQuestion = run.index >= run.questions.length - 1
+  const suddenDeath = run.mode === 'endless'
   let endedReason: RunState['endedReason'] = null
-  if (!correct) endedReason = outcome === 'timeout' ? 'timeout' : 'wrong'
+  if (!correct && suddenDeath) endedReason = outcome === 'timeout' ? 'timeout' : 'wrong'
   else if (lastQuestion) endedReason = 'complete'
 
   return {

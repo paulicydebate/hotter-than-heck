@@ -6,22 +6,22 @@
  *
  * Wrong answers and timeouts score 0.
  *
- * Correct answers:
- *   tierMultiplier = 1 + (tier - 1) * 0.12
- *   base           = round(500 * tierMultiplier)
- *   speedRatio     = remainingMs / durationMs
- *                  = 1 - (responseMs / durationMs)
- *   speedBonus     = round(500 * speedRatio * tierMultiplier)
+ * Correct answers keep the Kahoot / 1 vs 100 structure:
+ *   maxPoints      = TIER_MAX_POINTS[tier]
+ *   base           = maxPoints / 2
+ *   speedBonus     = round((maxPoints / 2) * remainingMs / durationMs)
  *   points         = base + speedBonus
  *
- * Instant tier-1 answers score 1,000. A 1.8s tier-1 answer on a 25s clock
- * scores about 964. Later ladder rungs scale both base and speed bonus.
+ * Instant answers score the full tier value: 1,000 at Tier 1 up to 10,000
+ * at Tier 12. Later rungs are worth dramatically more than early ones.
  */
 
 export const QUESTION_MS = 25_000
-export const SCORE_BASE = 500
-export const SCORE_SPEED_MAX = 500
-export const TIER_STEP = 0.12
+
+/** Instant-correct value for tiers 1–12. Base and speed bonus each take half. */
+export const TIER_MAX_POINTS = [
+  1000, 1300, 1600, 2000, 2500, 3200, 4000, 5000, 6000, 7200, 8500, 10000,
+] as const
 
 export type ScoreInput = {
   correct: boolean
@@ -36,6 +36,7 @@ export type ScoreBreakdown = {
   speedBonus: number
   tier: number
   tierMultiplier: number
+  maxPoints: number
   responseMs: number
   remainingMs: number
   durationMs: number
@@ -48,8 +49,12 @@ export function clampTier(tier: number): number {
   return Math.min(12, Math.max(1, Math.round(tier)))
 }
 
+export function maxPointsForTier(tier: number): number {
+  return TIER_MAX_POINTS[clampTier(tier) - 1]
+}
+
 export function tierMultiplier(tier: number): number {
-  return Math.round((1 + (clampTier(tier) - 1) * TIER_STEP) * 100) / 100
+  return maxPointsForTier(tier) / TIER_MAX_POINTS[0]
 }
 
 export function scoreQuestion(input: ScoreInput): ScoreBreakdown {
@@ -57,8 +62,10 @@ export function scoreQuestion(input: ScoreInput): ScoreBreakdown {
   const responseMs = Math.min(durationMs, Math.max(0, input.responseMs))
   const remainingMs = durationMs - responseMs
   const tier = clampTier(input.tier)
+  const maxPoints = maxPointsForTier(tier)
   const multiplier = tierMultiplier(tier)
   const speedRatio = remainingMs / durationMs
+  const half = maxPoints / 2
 
   if (!input.correct) {
     return {
@@ -67,6 +74,7 @@ export function scoreQuestion(input: ScoreInput): ScoreBreakdown {
       speedBonus: 0,
       tier,
       tierMultiplier: multiplier,
+      maxPoints,
       responseMs,
       remainingMs,
       durationMs,
@@ -75,8 +83,8 @@ export function scoreQuestion(input: ScoreInput): ScoreBreakdown {
     }
   }
 
-  const base = Math.round(SCORE_BASE * multiplier)
-  const speedBonus = Math.round(SCORE_SPEED_MAX * speedRatio * multiplier)
+  const base = Math.round(half)
+  const speedBonus = Math.round(half * speedRatio)
 
   return {
     points: base + speedBonus,
@@ -84,6 +92,7 @@ export function scoreQuestion(input: ScoreInput): ScoreBreakdown {
     speedBonus,
     tier,
     tierMultiplier: multiplier,
+    maxPoints,
     responseMs,
     remainingMs,
     durationMs,

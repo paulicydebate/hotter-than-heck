@@ -11,7 +11,7 @@ import {
   nextRank,
   rankForXp,
 } from './lib/scoring'
-import { formatPoints, formatResponseTime } from './lib/score'
+import { formatPoints, formatResponseTime, maxPointsForTier } from './lib/score'
 import {
   buildCategoryDaily,
   buildDailyLadder,
@@ -19,7 +19,7 @@ import {
   categorySwapReserve,
   dailySwapReserve,
 } from './lib/select'
-import { buildShareText, copyText } from './lib/share'
+import { buildShareText, copyText, correctCount } from './lib/share'
 import { loadProfile, saveProfile } from './lib/storage'
 import type { BadgeId, Profile, RunState } from './lib/types'
 import {
@@ -94,7 +94,9 @@ export default function App() {
 
   useEffect(() => {
     if (!run || run.phase !== 'reveal') return
-    if (run.lastOutcome === 'correct') playSound(run.endedReason === 'complete' ? 'win' : 'correct', profile.muted)
+    if (run.lastOutcome === 'correct') {
+      playSound(run.endedReason === 'complete' && run.mode !== 'endless' ? 'win' : 'correct', profile.muted)
+    }
     if (run.lastOutcome === 'wrong' || run.lastOutcome === 'timeout') playSound('wrong', profile.muted)
   }, [run, profile.muted])
 
@@ -116,7 +118,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const intensity = run ? run.rungReached / Math.max(1, run.questions.length) : dailyDone ? 0.4 : 0.15
+  const intensity = run ? (run.index + (run.phase === 'reveal' ? 1 : 0)) / Math.max(1, run.questions.length) : dailyDone ? 0.4 : 0.15
 
   function persistProfile(next: Profile) {
     setProfile(next)
@@ -148,7 +150,7 @@ export default function App() {
     const built = buildEndlessLadder()
     const created = createRun({
       mode: 'endless',
-      title: 'Endless Practice',
+      title: 'Sudden Death Endless',
       dateKey,
       questions: built.questions,
       reserve: built.reserve,
@@ -401,7 +403,7 @@ function HomeView(props: {
       <p className="muted">Daily ladder · {props.dateKey} UTC</p>
       <h1>Climb today&apos;s 12. See how rare you are.</h1>
       <p>
-        Same questions for everyone until midnight UTC. No account required. Edges once per run.
+        Same questions for everyone until midnight UTC. Play all 12 even after a miss. Edges once per run.
       </p>
       <div className="hero-actions">
         {props.hasActive ? (
@@ -411,18 +413,18 @@ function HomeView(props: {
             {props.dailyDone ? "View today's result" : "Play Today's Daily Ladder"}
           </button>
         )}
-        <button className="secondary-btn" onClick={props.onEndless}>Endless / Practice Ladder</button>
+        <button className="secondary-btn" onClick={props.onEndless}>Sudden Death Endless</button>
       </div>
       {result && (
         <div className="panel">
-          <strong>Today: {result.score.toLocaleString()} pts · rung {result.rungReached}/12</strong>
+          <strong>Today: {result.score.toLocaleString()} pts · {correctCount(result.answers)}/12 correct</strong>
           <p className="muted">Next ladder in {props.countdown}</p>
         </div>
       )}
       {!result && <p className="muted">Resets in {props.countdown}</p>}
       <div className="stat-grid">
         <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
-        <div className="stat-card"><span>Best rung</span><strong>{props.profile.stats.highestRung}</strong></div>
+        <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
         <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
         <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
       </div>
@@ -456,6 +458,7 @@ function GameView(props: {
         <div className="hud-center">
           <strong>{props.run.title}</strong>
           <div className="muted">Rung {props.run.index + 1}/{total} · {seconds}s</div>
+          <div className="hud-stake">Max {maxPointsForTier(question.difficulty).toLocaleString()} pts</div>
         </div>
         <div className="hud-score" aria-live="polite">
           <span>Score</span>
@@ -478,6 +481,7 @@ function GameView(props: {
           <section className="panel question-card">
             <div className="kicker">
               <span className="pill">Tier {question.difficulty}</span>
+              <span className="pill worth-pill">Worth {maxPointsForTier(question.difficulty).toLocaleString()}</span>
               <span className="pill">{question.categoryPath.join(' · ')}</span>
               <span className="pill">{props.run.score.toLocaleString()} pts</span>
             </div>
@@ -543,7 +547,7 @@ function GameView(props: {
               {props.run.lastBreakdown?.correct && (
                 <p className="muted">
                   Base {props.run.lastBreakdown.base.toLocaleString()} + speed {props.run.lastBreakdown.speedBonus.toLocaleString()}
-                  {' · '}tier ×{props.run.lastBreakdown.tierMultiplier.toFixed(2)}
+                  {' · '}tier max {maxPointsForTier(question.difficulty).toLocaleString()}
                 </p>
               )}
               <p className="muted">{question.explanation}</p>
@@ -601,11 +605,12 @@ function SummaryView(props: {
   onHome: () => void
 }) {
   const daily = props.profile.dailyResults[props.dateKey]
-  const rung = props.run?.rungReached ?? daily?.rungReached ?? 0
+  const answers = props.run?.answers ?? daily?.answers ?? []
+  const correct = answers.length > 0 ? correctCount(answers) : (props.run?.rungReached ?? daily?.rungReached ?? 0)
   const total = props.run?.questions.length ?? 12
   const score = props.run?.score ?? daily?.score ?? 0
   const mode = props.run?.mode ?? 'daily'
-  const percentile = mode === 'daily' ? ladderPercentile(rung, 12) : null
+  const percentile = mode === 'daily' ? ladderPercentile(correct, 12) : null
 
   return (
     <div className="summary-card">
@@ -615,14 +620,14 @@ function SummaryView(props: {
         <strong>{score.toLocaleString()}</strong>
       </div>
       <h1 style={{ fontSize: 32, letterSpacing: '-0.05em', margin: '8px 0 12px' }}>
-        Rung {rung}/{total}
+        {correct}/{total} correct
       </h1>
       <p className="muted">
         {percentile !== null
           ? `Estimated ladder rarity ${percentile}th percentile`
           : mode === 'category'
             ? 'Category daily complete'
-            : 'Practice run complete'}
+            : 'Sudden Death Endless complete'}
       </p>
       <div className="stat-grid" style={{ margin: '16px 0' }}>
         <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
@@ -633,7 +638,7 @@ function SummaryView(props: {
       <div className="share-box">{props.shareText}</div>
       <div className="hero-actions" style={{ marginTop: 14 }}>
         <button className="primary-btn" onClick={props.onCopy}>{props.copied ? 'Copied' : 'Copy shareable result'}</button>
-        <button className="secondary-btn" onClick={props.onEndless}>Keep climbing in Endless</button>
+        <button className="secondary-btn" onClick={props.onEndless}>Keep climbing in Sudden Death Endless</button>
       </div>
       <button className="ghost-btn" style={{ marginTop: 10 }} onClick={props.onHome}>Back to home</button>
     </div>
@@ -731,7 +736,7 @@ function ProfileView(props: {
         <div className="stat-card"><span>Best streak</span><strong>{props.profile.stats.bestStreak}</strong></div>
         <div className="stat-card"><span>Answered</span><strong>{props.profile.stats.totalAnswered}</strong></div>
         <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
-        <div className="stat-card"><span>Highest rung</span><strong>{props.profile.stats.highestRung}</strong></div>
+        <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
         <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
         <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
         <div className="stat-card"><span>Elo preview</span><strong>{props.profile.stats.elo}</strong></div>

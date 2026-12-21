@@ -41,7 +41,7 @@ export function commitFinishedRun(profile: Profile, run: RunState): { profile: P
       dateKey: run.dateKey,
       score: run.score,
       rungReached: run.rungReached,
-      completedAll: run.endedReason === 'complete',
+      completedAll: run.answers.length >= run.questions.length,
       shareText: buildShareText({
         mode: 'daily',
         dateKey: run.dateKey,

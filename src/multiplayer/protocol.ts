@@ -31,7 +31,7 @@ export type MatchQuestionEvent = {
 }
 
 /** v2 matches must score with the same shared formula as solo play. */
-export { scoreQuestion, formatPoints, formatResponseTime } from '../lib/score'
+export { scoreQuestion, formatPoints, formatResponseTime, maxPointsForTier, TIER_MAX_POINTS } from '../lib/score'
 export { ONE_VS_X_EDGES, SOLO_EDGES, cornerCutterEliminations } from '../lib/edges'
 
 export const MULTIPLAYER_V2 = {

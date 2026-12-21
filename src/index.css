@@ -188,6 +188,19 @@ h1, h2, h3, p { margin: 0; }
 
 .hud-center { text-align: center; flex: 1; }
 
+.hud-stake {
+  margin-top: 2px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.worth-pill {
+  color: var(--gold);
+  border-color: rgba(245, 193, 108, 0.35);
+}
+
 .hud-score {
   min-width: 84px;
   text-align: right;

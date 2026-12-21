@@ -1,5 +1,9 @@
 import type { AnswerRecord, RunMode } from './types'
 
+export function correctCount(answers: AnswerRecord[]): number {
+  return answers.filter((answer) => answer.correct).length
+}
+
 export function buildShareText(options: {
   mode: RunMode
   dateKey: string
@@ -15,16 +19,17 @@ export function buildShareText(options: {
     return answer.correct ? '🟩' : '🟥'
   }).join('')
 
+  const correct = options.answers.length > 0 ? correctCount(options.answers) : options.rungReached
   const heading =
     options.mode === 'daily'
       ? `99Percent Daily · ${options.dateKey}`
       : options.mode === 'category'
         ? `99Percent · ${options.title} · ${options.dateKey}`
-        : `99Percent Endless · ${options.dateKey}`
+        : `99Percent Sudden Death Endless · ${options.dateKey}`
 
   return [
     heading,
-    `${options.score.toLocaleString()} pts · Rung ${options.rungReached}/${options.total}`,
+    `${options.score.toLocaleString()} pts · ${correct}/${options.total} correct`,
     squares,
     'No spoilers. Climb yours.',
   ].join('\n')

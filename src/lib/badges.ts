@@ -19,7 +19,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'halfway', name: 'Halfway Up', description: 'Reach rung 6 on any ladder.', icon: '6' },
   { id: 'final-boss', name: 'Final Boss', description: 'Reach the 12th rung of a Daily Ladder.', icon: '♛' },
   { id: 'category-perfect', name: 'Perfect Five', description: 'Go 5/5 on a category daily.', icon: '★' },
-  { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Endless mode.', icon: '∞' },
+  { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Sudden Death Endless.', icon: '∞' },
   { id: 'the-one', name: 'The One', description: 'Reach the Top 1% rank tier.', icon: '1%' },
   { id: 'all-edges', name: 'Full Kit', description: 'Use all three Edges in a single run.', icon: '3×' },
   { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Ladders.', icon: '7' },
@@ -45,7 +45,7 @@ export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {
   grant('halfway', profile.stats.highestRung >= 6)
 
   if (run && run.phase === 'ended') {
-    grant('halfway', run.rungReached >= 6)
+    grant('halfway', run.answers.length >= 6 || run.rungReached >= 6 || run.index >= 5)
     grant(
       'comeback-kid',
       run.answers.some((answer) => answer.usedDoubleDip && answer.correct),
@@ -56,17 +56,20 @@ export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {
     )
 
     if (run.mode === 'daily') {
-      grant('flawless-12', run.rungReached >= 12 && run.endedReason === 'complete')
-      grant('final-boss', run.index >= 11 || run.rungReached >= 11)
+      grant('flawless-12', run.rungReached >= 12 && run.answers.length >= 12)
+      grant('final-boss', run.answers.length >= 12 || run.index >= 11)
       grant(
         'no-edges',
-        !run.edgesUsed.corner && !run.edgesUsed.double && !run.edgesUsed.swap,
+        run.answers.length >= 12 && !run.edgesUsed.corner && !run.edgesUsed.double && !run.edgesUsed.swap,
       )
-      grant('speed-demon', run.answers.length > 0 && averageAnswerMs(run.answers) < 8000)
+      grant('speed-demon', run.answers.length >= 12 && averageAnswerMs(run.answers) < 8000)
     }
 
     if (run.mode === 'category') {
-      grant('category-perfect', run.rungReached >= run.questions.length && run.endedReason === 'complete')
+      grant(
+        'category-perfect',
+        run.rungReached >= run.questions.length && run.answers.length >= run.questions.length,
+      )
     }
   }
 

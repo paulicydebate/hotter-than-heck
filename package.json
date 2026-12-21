@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "validate-bank": "node scripts/validate-bank.mjs",
-    "test-score": "node scripts/test-score.mjs",
+    "test-score": "node --experimental-strip-types scripts/test-score.mjs",
     "test-edges": "node scripts/test-edges.mjs"
   },
   "dependencies": {
