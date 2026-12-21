@@ -1,17 +1,3 @@
-import {
-  ditherBand,
-  flame,
-  fogBank,
-  gothicArch,
-  haze,
-  lavaFall,
-  particles,
-  pillar,
-  radialLight,
-  rect,
-  skyGradient,
-} from './pixel'
-
 export type ImpMood = 'idle' | 'tense' | 'happy' | 'singed' | 'descend'
 
 export type SceneDraw = {
@@ -24,754 +10,493 @@ export type SceneDraw = {
   reducedMotion: boolean
 }
 
-function ground(ctx: CanvasRenderingContext2D, w: number, h: number, top: string, bottom: string) {
-  const gradient = ctx.createLinearGradient(0, h - 36, 0, h)
-  gradient.addColorStop(0, top)
-  gradient.addColorStop(1, bottom)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, h - 36, w, 36)
-}
 
-function brazier(ctx: CanvasRenderingContext2D, x: number, y: number, t: number, scale = 1) {
-  radialLight(ctx, x + 8, y - 6, 46 * scale, 'rgba(255, 154, 58, 0.38)')
-  rect(ctx, x + 5, y + 10, 6, 18 * scale, '#3a2418')
-  rect(ctx, x, y + 6, 16, 8, '#6b4423')
-  rect(ctx, x + 1, y + 6, 14, 2, '#c4a06a')
-  flame(ctx, x + 4, y + 6, t + x, 16 * scale, true)
-}
+type Canvas = CanvasRenderingContext2D
+const ink = '#25152f', cream = '#fff1b7', gold = '#ffb643', peach = '#ff8272'
+const red = '#d93857', wine = '#80244b', plum = '#493057', mint = '#71edbd'
+const sides = [-1, 1]
+const round = Math.round
 
-function chain(ctx: CanvasRenderingContext2D, x: number, length: number, t: number, swing = 0) {
-  const sway = Math.sin(t * 1.4 + swing) * 3
-  for (let y = 0; y < length; y += 7) {
-    ctx.strokeStyle = y % 14 === 0 ? '#c5cdd8' : '#6b7280'
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.ellipse(x + sway, y + 4, 4, 5, 0, 0, Math.PI * 2)
-    ctx.stroke()
+// Each logical pixel occupies a two by two block on the game canvas.
+function brushes(ctx: Canvas) {
+  function box(x:number,y:number,w:number,h:number,c:string) {
+    ctx.fillStyle = c
+    ctx.fillRect(round(x)*2,round(y)*2,round(w)*2,round(h)*2)
   }
-}
-
-function bannerCloth(ctx: CanvasRenderingContext2D, x: number, y: number, t: number, color: string) {
-  const wave = Math.sin(t * 3 + x) * 6
-  ctx.fillStyle = color
-  ctx.beginPath()
-  ctx.moveTo(x, y)
-  ctx.quadraticCurveTo(x + 10 + wave, y + 18, x + 4, y + 42)
-  ctx.lineTo(x + 22, y + 38)
-  ctx.quadraticCurveTo(x + 28 + wave, y + 16, x + 24, y)
-  ctx.closePath()
-  ctx.fill()
-  rect(ctx, x - 2, y - 4, 28, 4, '#3a2418')
-}
-
-function wyvern(ctx: CanvasRenderingContext2D, t: number, w: number, y: number, speed: number, offset: number) {
-  const x = ((t * speed + offset) % (w + 60)) - 30
-  const flap = Math.sin(t * 8 + offset) * 8
-  ctx.fillStyle = '#12080c'
-  ctx.beginPath()
-  ctx.moveTo(x, y)
-  ctx.quadraticCurveTo(x + 16, y - 10 - flap, x + 28, y)
-  ctx.quadraticCurveTo(x + 16, y + 4, x, y)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(x + 10, y)
-  ctx.lineTo(x + 22, y + 3)
-  ctx.lineTo(x + 12, y + 6)
-  ctx.fill()
-}
-
-function drawReliquary(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, mood, drop, level } = scene
-  const heat = (level - 1) / 11
-  const shake = mood === 'tense' || mood === 'descend' ? 1.6 + heat * 2.4 : 0.6 + heat * 1.4
-  const sway = Math.sin(t * (2.2 + heat * 3)) * shake
-  const x = 18 + sway
-  const y = 28 + drop
-  const glow = mood === 'happy' ? '#ffe08a' : mood === 'singed' ? '#ff3b3b' : `rgba(255, ${160 - heat * 40}, 70, ${0.28 + heat * 0.35})`
-
-  chain(ctx, x + 22, 26 + drop, t * (1 + heat), 0.2)
-  radialLight(ctx, x + 22, y + 28, 34 + heat * 28 + (mood === 'happy' ? 16 : 0), glow)
-
-  ctx.fillStyle = '#2a241c'
-  ctx.beginPath()
-  ctx.moveTo(x + 8, y + 18)
-  ctx.lineTo(x + 8, y + 46)
-  ctx.lineTo(x + 36, y + 46)
-  ctx.lineTo(x + 36, y + 18)
-  ctx.quadraticCurveTo(x + 36, y + 4, x + 22, y + 2)
-  ctx.quadraticCurveTo(x + 8, y + 4, x + 8, y + 18)
-  ctx.fill()
-  ctx.strokeStyle = '#c4a06a'
-  ctx.lineWidth = 2
-  ctx.stroke()
-
-  ctx.strokeStyle = '#8a7040'
-  ctx.lineWidth = 1.5
-  for (let i = 0; i < 4; i += 1) {
-    ctx.beginPath()
-    ctx.moveTo(x + 12 + i * 6, y + 16)
-    ctx.lineTo(x + 12 + i * 6, y + 44)
-    ctx.stroke()
-  }
-
-  const soulH = 16 + heat * 10 + Math.sin(t * 7) * 2
-  const soul = mood === 'happy' ? '#fff4c2' : mood === 'singed' ? '#ff6b6b' : '#ffd27a'
-  ctx.fillStyle = soul
-  ctx.beginPath()
-  ctx.moveTo(x + 22, y + 40)
-  ctx.quadraticCurveTo(x + 14, y + 40 - soulH * 0.5, x + 22, y + 40 - soulH)
-  ctx.quadraticCurveTo(x + 30, y + 40 - soulH * 0.5, x + 22, y + 40)
-  ctx.fill()
-  ctx.fillStyle = '#fff8e0'
-  ctx.beginPath()
-  ctx.ellipse(x + 22, y + 34, 3, 5, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  if (mood === 'singed') {
-    ctx.strokeStyle = '#ff4d4d'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.moveTo(x + 14, y + 20)
-    ctx.lineTo(x + 20, y + 30)
-    ctx.lineTo(x + 16, y + 40)
-    ctx.stroke()
-    radialLight(ctx, x + 22, y + 28, 40, 'rgba(255, 40, 40, 0.35)')
-  }
-  if (mood === 'happy') {
-    radialLight(ctx, x + 22, y + 24, 48, 'rgba(255, 220, 120, 0.45)')
-  }
-
-  rect(ctx, x + 6, y + 46, 32, 6, '#1a120c')
-  rect(ctx, x + 8, y + 47, 28, 2, '#c4a06a')
-}
-
-function drawAshenThreshold(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a1420'], [0.45, '#3a2a28'], [1, '#1a100c']])
-  radialLight(ctx, 240, 70, 160, 'rgba(180, 140, 90, 0.12)')
-
-  gothicArch(ctx, 150, 28, 180, 170, '#2a2420', '#0c0a10')
-  gothicArch(ctx, 168, 42, 144, 156, '#3a322c', '#141018')
-  ctx.fillStyle = 'rgba(180, 210, 190, 0.18)'
-  ctx.fillRect(186, 70, 108, 130)
-  haze(ctx, w, 90, 70, 'rgba(190, 200, 190, 0.16)')
-
-  pillar(ctx, 118, 70, 22, 140, '#3a322c', '#6a5a4a', '#1a1410')
-  pillar(ctx, 340, 70, 22, 140, '#3a322c', '#6a5a4a', '#1a1410')
-  brazier(ctx, 128, 150, t)
-  brazier(ctx, 348, 150, t + 0.7)
-
-  fogBank(ctx, t, w, 168, 'rgba(180, 186, 180, 0.12)', 8)
-  fogBank(ctx, t * 0.7, w, 190, 'rgba(140, 130, 120, 0.16)', 6)
-  ground(ctx, w, h, '#2a221c', '#100c0a')
-  particles(ctx, t, w, h, 42, '#c8b8a0', 14, false, 3)
-}
-
-function drawBridge(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a0c14'], [0.5, '#3a1420'], [1, '#6a1810']])
-  radialLight(ctx, 240, 210, 180, 'rgba(255, 70, 30, 0.28)')
-
-  ctx.fillStyle = '#1a1014'
-  ctx.beginPath()
-  ctx.moveTo(0, 150)
-  ctx.lineTo(70, 138)
-  ctx.lineTo(120, 156)
-  ctx.lineTo(200, 132)
-  ctx.lineTo(250, 150)
-  ctx.lineTo(330, 128)
-  ctx.lineTo(400, 148)
-  ctx.lineTo(480, 136)
-  ctx.lineTo(480, 188)
-  ctx.lineTo(0, 188)
-  ctx.fill()
-  rect(ctx, 0, 148, w, 6, '#4a3030')
-
-  for (const x of [40, 150, 280, 400]) {
-    ctx.fillStyle = '#2a1c1c'
-    ctx.fillRect(x, 150, 16, 50)
-    ctx.fillStyle = '#5a3830'
-    ctx.fillRect(x + 2, 150, 3, 50)
-  }
-
-  bannerCloth(ctx, 86, 70, t, '#8a1820')
-  bannerCloth(ctx, 210, 62, t + 1, '#6a1018')
-  bannerCloth(ctx, 340, 74, t + 2, '#8a1820')
-  chain(ctx, 120, 90, t, 0)
-  chain(ctx, 300, 100, t, 1.4)
-  chain(ctx, 430, 80, t, 0.7)
-
-  wyvern(ctx, t, w, 48, 26, 10)
-  wyvern(ctx, t, w, 70, 18, 160)
-  haze(ctx, w, 150, 50, 'rgba(255, 80, 40, 0.12)')
-  ground(ctx, w, h, '#2a1410', '#120808')
-  particles(ctx, t, w, h, 28, '#ffb347', 18, true, 4)
-}
-
-function drawCatacombs(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#0c1018'], [0.55, '#161820'], [1, '#0a0c10']])
-  for (const x of [70, 170, 270, 370]) gothicArch(ctx, x, 24, 70, 170, '#2a2c34', '#0c0e14')
-  gothicArch(ctx, 40, 48, 400, 180, '#1c1e26')
-
-  for (const [x, y] of [[110, 70], [210, 58], [310, 74], [400, 66]] as const) {
-    const pulse = 0.35 + Math.sin(t * 2 + x) * 0.1
-    radialLight(ctx, x, y, 36, `rgba(140, 190, 255, ${pulse})`)
-    rect(ctx, x - 3, y, 6, 16, '#8aa0b8')
-    ctx.fillStyle = '#dce8ff'
-    ctx.beginPath()
-    ctx.ellipse(x, y - 2, 4, 6, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  ctx.fillStyle = 'rgba(8, 8, 12, 0.72)'
-  ctx.beginPath()
-  ctx.moveTo(390, 200)
-  ctx.lineTo(404, 92)
-  ctx.quadraticCurveTo(418, 70, 430, 96)
-  ctx.lineTo(448, 200)
-  ctx.fill()
-  ctx.fillStyle = '#0a0a10'
-  ctx.beginPath()
-  ctx.ellipse(418, 88, 12, 14, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  for (let i = 0; i < 8; i += 1) {
-    const x = 80 + i * 42
-    const y = 150 - ((t * 16 + i * 20) % 90)
-    ctx.fillStyle = 'rgba(180, 210, 255, 0.35)'
-    ctx.beginPath()
-    ctx.ellipse(x, y, 4, 8, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  fogBank(ctx, t, w, 176, 'rgba(80, 90, 120, 0.16)', 7)
-  ground(ctx, w, h, '#16181e', '#08090c')
-}
-
-function drawBelltower(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#140810'], [0.4, '#3a1018'], [1, '#1a0c10']])
-  ctx.fillStyle = '#6a1820'
-  ctx.beginPath()
-  ctx.arc(360, 48, 22, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#140810'
-  ctx.beginPath()
-  ctx.arc(370, 44, 18, 0, Math.PI * 2)
-  ctx.fill()
-
-  if (Math.floor(t * 1.7) % 11 === 0) {
-    ctx.fillStyle = 'rgba(220, 210, 255, 0.18)'
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#efe8ff'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.moveTo(90, 0)
-    ctx.lineTo(110, 40)
-    ctx.lineTo(96, 40)
-    ctx.lineTo(124, 88)
-    ctx.stroke()
-  }
-
-  ctx.fillStyle = '#1a1218'
-  ctx.beginPath()
-  ctx.moveTo(200, 210)
-  ctx.lineTo(214, 40)
-  ctx.lineTo(266, 40)
-  ctx.lineTo(286, 210)
-  ctx.fill()
-  gothicArch(ctx, 214, 48, 52, 70, '#2a1c22', '#0c080c')
-
-  const swing = Math.sin(t * 1.8) * 10
-  ctx.fillStyle = '#8a6a28'
-  ctx.beginPath()
-  ctx.ellipse(240 + swing, 78, 16, 20, swing * 0.02, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#c4a04a'
-  ctx.beginPath()
-  ctx.ellipse(240 + swing, 74, 10, 12, 0, 0, Math.PI * 2)
-  ctx.fill()
-  rect(ctx, 238 + swing, 96, 4, 10, '#5a4018')
-
-  for (let i = 0; i < 14; i += 1) {
-    const x = 80 + ((t * 30 + i * 28) % 340)
-    const y = 40 + Math.sin(t * 2 + i) * 16 + (i % 5) * 10
-    ctx.fillStyle = '#12080c'
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.quadraticCurveTo(x + 8, y - 6, x + 14, y)
-    ctx.quadraticCurveTo(x + 8, y + 3, x, y)
-    ctx.fill()
-  }
-
-  ground(ctx, w, h, '#1a1014', '#0c080a')
-  particles(ctx, t, w, h, 24, '#8a7060', 12, false, 5)
-}
-
-function drawCaldera(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a0c08'], [0.45, '#4a180c'], [1, '#7a2208']])
-  radialLight(ctx, 250, 190, 200, 'rgba(255, 90, 20, 0.3)')
-
-  ctx.fillStyle = '#1a0c0a'
-  ctx.beginPath()
-  ctx.moveTo(0, 170)
-  ctx.lineTo(60, 120)
-  ctx.lineTo(110, 158)
-  ctx.lineTo(170, 108)
-  ctx.lineTo(230, 150)
-  ctx.lineTo(300, 100)
-  ctx.lineTo(360, 146)
-  ctx.lineTo(430, 112)
-  ctx.lineTo(480, 160)
-  ctx.lineTo(480, 210)
-  ctx.lineTo(0, 210)
-  ctx.fill()
-
-  ctx.fillStyle = '#12080a'
-  ctx.beginPath()
-  ctx.moveTo(150, 200)
-  ctx.lineTo(168, 78)
-  ctx.lineTo(210, 62)
-  ctx.lineTo(248, 86)
-  ctx.lineTo(270, 70)
-  ctx.lineTo(292, 200)
-  ctx.fill()
-  ctx.fillStyle = '#2a1410'
-  ctx.fillRect(188, 96, 54, 40)
-  const eye = 0.55 + Math.sin(t * 3) * 0.25
-  radialLight(ctx, 204, 112, 16, `rgba(255, 160, 40, ${eye})`)
-  radialLight(ctx, 230, 112, 16, `rgba(255, 160, 40, ${eye})`)
-  rect(ctx, 200, 110, 8, 4, '#ffe08a')
-  rect(ctx, 226, 110, 8, 4, '#ffe08a')
-
-  for (let i = 0; i < 5; i += 1) {
-    const x = 90 + i * 70
-    const y = 150 - ((t * 18 + i * 16) % 80)
-    ctx.fillStyle = 'rgba(80, 60, 50, 0.28)'
-    ctx.beginPath()
-    ctx.ellipse(x, y, 16, 28, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  haze(ctx, w, 140, 50, 'rgba(255, 90, 30, 0.12)')
-  ground(ctx, w, h, '#3a140c', '#1a0806')
-  particles(ctx, t, w, h, 40, '#ffb347', 22, true, 6)
-}
-
-function drawBasilica(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a080c'], [0.5, '#3a1014'], [1, '#1a0808']])
-  gothicArch(ctx, 70, 18, 340, 200, '#2a1818', '#12080c')
-  gothicArch(ctx, 150, 28, 180, 150, '#3a2020', '#1a0c10')
-
-  const roseX = 240
-  const roseY = 78
-  radialLight(ctx, roseX, roseY, 70, 'rgba(255, 80, 30, 0.45)')
-  ctx.strokeStyle = '#c4a06a'
-  ctx.lineWidth = 3
-  ctx.beginPath()
-  ctx.arc(roseX, roseY, 34, 0, Math.PI * 2)
-  ctx.stroke()
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * Math.PI * 2 + t * 0.05
-    ctx.fillStyle = i % 2 ? '#8a1820' : '#c2410c'
-    ctx.beginPath()
-    ctx.moveTo(roseX, roseY)
-    ctx.arc(roseX, roseY, 30, a, a + 0.4)
-    ctx.fill()
-  }
-  ctx.fillStyle = '#ffe08a'
-  ctx.beginPath()
-  ctx.arc(roseX, roseY, 8, 0, Math.PI * 2)
-  ctx.fill()
-
-  pillar(ctx, 96, 70, 18, 140, '#3a2420', '#6a4038', '#1a0c0c')
-  pillar(ctx, 366, 70, 18, 140, '#3a2420', '#6a4038', '#1a0c0c')
-  lavaFall(ctx, 128, 90, 16, h - 28, t)
-  lavaFall(ctx, 336, 84, 16, h - 28, t + 0.4)
-
-  const seraphY = 128 + Math.sin(t * 1.4) * 6
-  radialLight(ctx, 240, seraphY, 42, 'rgba(255, 140, 40, 0.38)')
-  ctx.fillStyle = '#1a0808'
-  ctx.beginPath()
-  ctx.moveTo(240, seraphY + 40)
-  ctx.lineTo(226, seraphY + 4)
-  ctx.lineTo(240, seraphY - 18)
-  ctx.lineTo(254, seraphY + 4)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(240, seraphY + 2)
-  ctx.quadraticCurveTo(196, seraphY - 16, 176, seraphY + 18)
-  ctx.quadraticCurveTo(210, seraphY + 6, 240, seraphY + 12)
-  ctx.quadraticCurveTo(270, seraphY + 6, 304, seraphY + 18)
-  ctx.quadraticCurveTo(284, seraphY - 16, 240, seraphY + 2)
-  ctx.fill()
-  flame(ctx, 232, seraphY - 8, t, 14, true)
-  flame(ctx, 244, seraphY - 10, t + 0.4, 16, true)
-
-  ground(ctx, w, h, '#2a1010', '#100808')
-  particles(ctx, t, w, h, 32, '#ffb347', 16, true, 7)
-}
-
-function drawMire(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a1420'], [0.4, '#3a2830'], [0.7, '#4a3020'], [1, '#1a1810']])
-
-  ctx.strokeStyle = '#2a2420'
-  ctx.lineWidth = 8
-  ctx.beginPath()
-  ctx.moveTo(40, 120)
-  ctx.quadraticCurveTo(160, 40, 280, 88)
-  ctx.quadraticCurveTo(380, 120, 460, 70)
-  ctx.stroke()
-  for (let i = 0; i < 9; i += 1) {
-    const x = 70 + i * 40
-    ctx.beginPath()
-    ctx.moveTo(x, 78 + Math.sin(i) * 10)
-    ctx.quadraticCurveTo(x + 8, 120, x + 4, 168)
-    ctx.stroke()
-  }
-
-  for (const x of [90, 180, 310, 400]) {
-    ctx.fillStyle = '#1a1610'
-    ctx.fillRect(x, 90, 8, 110)
-    ctx.beginPath()
-    ctx.moveTo(x + 4, 96)
-    ctx.lineTo(x - 18, 120)
-    ctx.lineTo(x + 4, 112)
-    ctx.lineTo(x + 22, 124)
-    ctx.fill()
-  }
-
-  for (const x of [120, 230, 340]) {
-    const burst = (Math.sin(t * 2 + x) + 1) / 2
-    lavaFall(ctx, x, 150 - burst * 30, 10, h - 30, t + x)
-    radialLight(ctx, x + 5, 160, 28, 'rgba(180, 220, 80, 0.22)')
-  }
-
-  fogBank(ctx, t, w, 170, 'rgba(90, 100, 60, 0.16)', 8)
-  ground(ctx, w, h, '#1c1a10', '#0c0c08')
-  particles(ctx, t, w, h, 26, '#c4d46a', 12, true, 8)
-}
-
-function drawColosseum(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#1a0c10'], [0.5, '#3a1410'], [1, '#5a180c']])
-  ctx.strokeStyle = '#3a2420'
-  ctx.lineWidth = 18
-  ctx.beginPath()
-  ctx.ellipse(240, 150, 190, 70, 0, Math.PI, 0)
-  ctx.stroke()
-  for (let i = 0; i < 9; i += 1) gothicArch(ctx, 70 + i * 40, 78, 28, 50, '#2a1c18', '#140c0c')
-
-  lavaFall(ctx, 48, 70, 22, h - 24, t)
-  lavaFall(ctx, 410, 64, 24, h - 24, t + 0.5)
-  radialLight(ctx, 60, 180, 50, 'rgba(255, 100, 30, 0.25)')
-  radialLight(ctx, 422, 180, 50, 'rgba(255, 100, 30, 0.25)')
-
-  for (const x of [130, 330]) {
-    ctx.fillStyle = '#1a1210'
-    ctx.fillRect(x, 100, 28, 90)
-    ctx.beginPath()
-    ctx.moveTo(x - 8, 108)
-    ctx.lineTo(x + 14, 78)
-    ctx.lineTo(x + 36, 108)
-    ctx.fill()
-    rect(ctx, x + 10, 118, 8, 8, '#6a2018')
-  }
-
-  for (let i = 0; i < 6; i += 1) {
-    const pulse = 0.3 + Math.sin(t * 3 + i) * 0.2
-    ctx.strokeStyle = `rgba(255, 180, 70, ${pulse})`
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.arc(240, 176, 18 + i * 10, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-
-  ground(ctx, w, h, '#2a1410', '#120808')
-  particles(ctx, t, w, h, 36, '#ffb347', 24, true, 9)
-}
-
-function drawForge(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#100c0c'], [0.5, '#241410'], [1, '#1a0c08']])
-
-  for (const x of [80, 180, 300, 400]) {
-    chain(ctx, x, 110 + Math.sin(t * 1.5 + x) * 8, t, x)
-  }
-
-  const gear = t * 1.4
-  for (const [gx, gy, r] of [[120, 70, 28], [360, 64, 34]] as const) {
-    ctx.save()
-    ctx.translate(gx, gy)
-    ctx.rotate(gear * (gx > 200 ? -1 : 1))
-    ctx.fillStyle = '#4b5563'
-    ctx.beginPath()
-    ctx.arc(0, 0, r, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#1a120c'
-    ctx.beginPath()
-    ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2)
-    ctx.fill()
-    for (let i = 0; i < 8; i += 1) {
-      ctx.rotate(Math.PI / 4)
-      rect(ctx, -4, -r - 6, 8, 10, '#6b7280')
+  function oval(x:number,y:number,w:number,h:number,c:string) {
+    for(let i=-h;i<=h;i++) {
+      const r=round(w*Math.sqrt(1-(i/(h+.25))**2))
+      box(x-r,y+i,2*r+1,1,c)
     }
-    ctx.restore()
   }
-
-  for (const x of [150, 250, 340]) {
-    gothicArch(ctx, x, 120, 50, 70, '#2a1c14', '#0c0806')
-    radialLight(ctx, x + 25, 160, 36, 'rgba(255, 120, 30, 0.35)')
-    flame(ctx, x + 18, 168, t + x, 18, true)
+  function bead(x:number,y:number,w:number,h:number,c:string,shade=wine) {
+    oval(x,y,w,h,ink)
+    oval(x,y,w-1,h-1,shade)
+    oval(x,y-1,w-2,h-2,c)
+    box(x-w*.45,y-h*.65,Math.max(1,w/3),1,cream)
   }
-
-  const river = ctx.createLinearGradient(0, 190, 0, 230)
-  river.addColorStop(0, '#ffe08a')
-  river.addColorStop(0.4, '#ff9a1a')
-  river.addColorStop(1, '#7a2208')
-  ctx.fillStyle = river
-  ctx.fillRect(70, 196, 340, 28)
-  ditherBand(ctx, 70, 196, 340, 6, '#fff4c2', '#ffb347')
-
-  ground(ctx, w, h, '#24140c', '#100804')
-  particles(ctx, t, w, h, 30, '#ffe08a', 20, true, 10)
+  function tip(x:number,y:number,w:number,h:number,c:string,lean=0) {
+    for(let i=0;i<h;i++){
+      const r=round(w*(1-i/h))
+      box(x-r+lean*i/h,y-i,2*r+1,1,c)
+    }
+  }
+  function star(x:number,y:number,c:string) {
+    box(x-2,y,5,1,c)
+    box(x,y-2,1,5,c)
+    box(x,y,1,1,cream)
+  }
+  function face(x:number,y:number,d:number,t:number,happy=false) {
+    for(const s of sides){
+      const a=x+s*d
+      box(a-2,y+3,5,2,peach)
+      if(happy || t%3.8>3.64) {
+        box(a-1,y,3,1,ink)
+        box(a,y+(happy?-1:1),1,1,ink)
+      } else {
+        box(a-1,y-2,3,5,ink)
+        box(a-1,y-2,1,2,'white')
+      }
+    }
+    box(x-2,y+2,5,1,ink)
+    box(x-1,y+3,3,1,ink)
+    box(x+1,y+3,1,2,cream)
+  }
+  return {box,oval,bead,tip,star,face}
 }
 
-function drawEclipse(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#0c0814'], [0.45, '#1a1028'], [1, '#120814']])
+// Sky, horizon, distant silhouette, local stone, edge light, water or lava.
+const palettes = [
+  '522958 ff9963 a44a60 683450 ffbc49 f75a41',
+  '261946 70ded3 395183 373562 73ffdc 26759c',
+  '2c184b f28d66 723862 50345d ffd171 bf4a58',
+  '25204b b295ff 534382 423465 fda8dc 7960ac',
+  '63204b ffcb60 b93946 81344b ffe978 ff632b',
+  '501947 ff93aa a73469 672751 ffe182 ed567f',
+  '192046 7ee8ab 23566a 29365b baff73 25907d',
+  '57254e ff9760 ac4752 743854 ffe481 ea5555',
+  '471735 ffad56 932b42 62243d ffc552 ec4126',
+  '181343 a279f9 463888 32285d a0faff 6245bb',
+  '371b44 fbc460 914547 632f42 fff59c e78926',
+  '300d39 ff3d67 920e48 5d1949 ffdf86 ff273f',
+].map(row=>row.split(' ').map(c=>'#'+c))
 
-  radialLight(ctx, 196, 62, 96, 'rgba(255, 180, 70, 0.42)')
-  ctx.strokeStyle = 'rgba(255, 200, 90, 0.7)'
-  ctx.lineWidth = 7
-  ctx.beginPath()
-  ctx.arc(196, 62, 44, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.fillStyle = '#08060c'
-  ctx.beginPath()
-  ctx.arc(196, 62, 31, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(180, 120, 255, 0.45)'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.ellipse(196, 62, 62, 18, -0.3, 0, Math.PI * 2)
-  ctx.stroke()
-
-  ctx.fillStyle = '#120c18'
-  ctx.beginPath()
-  ctx.moveTo(0, 200)
-  ctx.lineTo(70, 110)
-  ctx.lineTo(120, 160)
-  ctx.lineTo(180, 70)
-  ctx.lineTo(230, 150)
-  ctx.lineTo(290, 58)
-  ctx.lineTo(350, 140)
-  ctx.lineTo(410, 80)
-  ctx.lineTo(480, 170)
-  ctx.lineTo(480, 220)
-  ctx.lineTo(0, 220)
-  ctx.fill()
-  ctx.fillStyle = '#2a1840'
-  ctx.beginPath()
-  ctx.moveTo(180, 70)
-  ctx.lineTo(196, 150)
-  ctx.lineTo(168, 150)
-  ctx.fill()
-
-  if (Math.floor(t * 4) % 5 === 0) {
-    ctx.strokeStyle = '#f0d0ff'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.moveTo(160, 50)
-    ctx.lineTo(190, 78)
-    ctx.lineTo(176, 78)
-    ctx.lineTo(210, 112)
-    ctx.stroke()
-    ctx.strokeStyle = '#ffe08a'
-    ctx.beginPath()
-    ctx.moveTo(320, 40)
-    ctx.lineTo(300, 74)
-    ctx.lineTo(314, 74)
-    ctx.lineTo(286, 108)
-    ctx.stroke()
+function landscape(ctx:Canvas,n:number) {
+  const {box,oval,tip,bead,star}=brushes(ctx)
+  const [sky,horizon,far,stone,light,water]=palettes[n-1]
+  const gradient=ctx.createLinearGradient(0,0,0,160)
+  gradient.addColorStop(0,sky)
+  gradient.addColorStop(1,horizon)
+  ctx.fillStyle=gradient
+  ctx.fillRect(0,0,480,240)
+  const noise=(i:number)=>Math.floor(1000*Math.abs(Math.sin(i*78.91+n)))
+  for(let i=0;i<72;i++) box(noise(i)%240,noise(i+98)%66,1,1,light)
+  if([1,2,4,10].includes(n)){
+    const a=n===1?98:n===4?119:146
+    oval(a,38,23,23,light)
+    oval(a,38,21,21,n===10?ink:cream)
+    if(n===2)oval(a+7,34,19,19,sky)
+  } else if(n===6 || n===12){
+    // Rose window or a heart-shaped furnace
+    if(n===6){
+      oval(143,44,41,41,ink)
+      oval(143,44,39,39,stone)
+      for(let k=0;k<16;k++){
+        const a=143+29*Math.cos(k*Math.PI/8),b=44+29*Math.sin(k*Math.PI/8)
+        oval(a,b,6,6,ink)
+        oval(a,b,5,5,k%2?peach:gold)
+        star(a,b,cream)
+      }
+      oval(143,44,21,21,light)
+    } else {
+      for(const s of sides)oval(143+s*16,34,18,18,red)
+      for(let i=0;i<33;i++)box(110+i,39+i,67-2*i,1,red)
+      for(const s of sides)oval(143+s*12,34,12,12,peach)
+    }
+  } else if([3,8,9,11].includes(n)){
+    for(let j=0;j<3;j++){
+      const a=97+j*33,h=j===1?18:30
+      box(a,0,23,h,ink)
+      for(let i=0;i<11;i++)box(a+i,h+i,23-2*i,1,ink)
+      box(a+2,0,19,h,stone)
+      for(let i=0;i<9;i++)box(a+2+i,h+i,19-2*i,1,stone)
+      star(a+11,h-6,light)
+      box(a+10,h-13,3,4,light)
+    }
   }
-
-  for (let i = 0; i < 6; i += 1) {
-    const x = 90 + i * 55
-    const y = 90 + Math.sin(t + i) * 10
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(0.4 + i)
-    ctx.fillStyle = '#2a2038'
-    ctx.fillRect(-6, -14, 12, 28)
-    ctx.fillStyle = '#8a62c4'
-    ctx.fillRect(-2, -10, 3, 18)
-    ctx.restore()
+  for(let i=0;i<26;i++){
+    const x=i*10,h=10+noise(i)%32
+    tip(x,85,16,h,far,6)
+    if(n%2===0){
+      box(x,83-h,8,h,far)
+      tip(x+4,84-h,6,12,far)
+      box(x+3,87-h,1,4,light)
+    }
   }
-
-  ground(ctx, w, h, '#16101c', '#08060c')
-  particles(ctx, t, w, h, 34, '#e0b0ff', 18, true, 11)
+  box(0,80,240,40,water)
+  for(let i=0;i<90;i++) box(noise(i)%240,80+noise(i+44)%21,noise(i+35)%12+1,1,i%3?far:light)
+  function candle(x:number,y:number,h:number){
+    box(x-3,y-h,7,h,ink)
+    box(x-2,y-h,5,h-1,gold)
+    box(x-2,y-h,3,h-3,cream)
+    tip(x,y-h-1,3,9,peach,2)
+    tip(x,y-h-1,1,6,cream)
+  }
+  for(const s of sides){
+    const X=(i:number)=>s===1?i:239-i
+    for(let i=0;i<4;i++){
+      const x=X(5+i*21),y=88-noise(i)%19
+      switch(n){
+        case 1: // Fruit trees rooted in the caldera
+          box(x-4,y-39,9,56,ink)
+          for(let j=0;j<6;j++){
+            const a=x+noise(i*6+j)%25-12,b=y-35-noise(j)%26
+            oval(a,b,15,13,stone)
+            oval(a,b-4,13,10,'#c44455')
+            oval(a-3,b-9,8,5,peach)
+            bead(a+3,b+4,4,5,gold)
+            box(a+3,b-2,3,2,mint)
+          }
+          break
+        case 2:
+          box(x-2,y,5,30,ink)
+          if(i%2===0){
+            box(x,0,1,y-22,ink)
+            bead(x,y-22,7,10,mint,far)
+            box(x-5,y-32,11,3,ink)
+            box(x-4,y-13,9,3,ink)
+          }
+          for(let j=0;j<21;j++)box(x+s*j,70+6*Math.sin(Math.PI*j/21),1,2,ink)
+          break
+        case 3:
+          oval(x,y,12,13,stone)
+          box(x-12,y,25,29,stone)
+          for(const a of sides)oval(x+a*5,y,3,4,ink)
+          candle(x,y-13,14+i*5)
+          break
+        case 4:
+          box(x,0,2,y-34,ink)
+          bead(x,y-30,7,10,gold)
+          box(x-9,y-26,19,4,ink)
+          box(x-8,y-25,17,2,cream)
+          bead(x,y-20,3,3,peach)
+          break
+        case 5:
+          tip(x,94,20,52+i*6,stone)
+          box(x-4,49-i*6,9,50+i*6,water)
+          box(x-2,49-i*6,2,50+i*6,light)
+          for(let j=0;j<4;j++)oval(x+j*4,85-j*3,7,4,cream)
+          break
+        case 6:
+          box(x-10,0,21,90,stone)
+          for(let j=0;j<5;j++){
+            tip(x,25+j*12,8,10,ink)
+            tip(x,24+j*12,6,8,j%2?gold:peach)
+            box(x,20+j*12,1,4,cream)
+          }
+          break
+        case 7:
+          box(x-3,y-12,7,37,cream)
+          bead(x,y-15,13,10,i%2?mint:'#bc79fa',far)
+          oval(x+5,y-17,2,3,cream)
+          box(x-13,y-10,27,2,light)
+          break
+        case 8:
+          for(let j=0;j<4;j++){
+            box(x-11,44+j*12,22,11,stone)
+            for(let k=-8;k<10;k+=6){
+              oval(x+k,48+j*12,2,3,ink)
+              box(x+k,48+j*12,1,1,light)
+            }
+          }
+          tip(x,42,6,13,red)
+          break
+        case 9:
+          box(x-10,0,21,89,stone)
+          for(let j=0;j<8;j++)box(x-10,j*11,21,1,ink)
+          oval(x,67,9,15,ink)
+          tip(x,79,7,22,water)
+          tip(x,79,4,15,light)
+          break
+        case 10:
+          tip(x,96,20,45+i*9,stone)
+          tip(x,61-i*9,7,10,mint)
+          box(x,0,1,15+i*6,far)
+          star(x,16+i*6,cream)
+          break
+        case 11:
+          for(let j=0;j<5+i*3;j++){
+            box(x-8,94-j*4,17,4,ink)
+            box(x-7,94-j*4,15,3,gold)
+            box(x-4,94-j*4,3,3,cream)
+          }
+          bead(x,69-i*12,6,7,red)
+          break
+        case 12:
+          tip(x,98,12,48+i*9,ink,s*8)
+          tip(x,94,8,37+i*9,stone,s*8)
+          oval(x,76,5,7,light)
+          oval(x,76,2,5,ink)
+      }
+    }
+  }
+  // Floating dais and foreground masonry
+  if(n===2 || n===9){
+    for(let i=0;i<5;i++){
+      box(97+i*18,90,19,12,ink)
+      box(98+i*18,91,17,8,'#ac5450')
+      box(98+i*18,91,17,2,gold)
+      box(101+i*18,95,8,1,wine)
+    }
+    if(n===2)for(const s of sides)tip(143+s*44,100,8,18,ink,s*9)
+  } else if(n===5 || n===7){
+    for(let i=-5;i<=5;i++)bead(143+9*i,95+round(Math.cos(i/2)*3),7,4,n===5?stone:mint,far)
+  } else {
+    oval(143,100,54,13,ink)
+    oval(143,97,52,10,stone)
+    oval(143,95,50,8,light)
+    oval(143,94,48,7,far)
+  }
+  for(let i=0;i<17;i++){
+    const x=i*15-5,y=103-noise(i)%5
+    box(x,y,15,22,ink)
+    box(x+1,y+1,13,7,stone)
+    box(x+1,y+1,13,1,light)
+    box(x+2,y+3,5,1,far)
+    if(i%5===0)candle(x+7,y,7)
+  }
 }
 
-function drawThrone(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#14080c'], [0.5, '#2a1010'], [1, '#1a0c08']])
-  radialLight(ctx, 250, 70, 120, 'rgba(255, 220, 140, 0.2)')
-
-  ctx.fillStyle = '#1a1210'
-  ctx.beginPath()
-  ctx.moveTo(80, 220)
-  ctx.lineTo(160, 150)
-  ctx.lineTo(200, 150)
-  ctx.lineTo(200, 168)
-  ctx.lineTo(280, 168)
-  ctx.lineTo(280, 150)
-  ctx.lineTo(320, 150)
-  ctx.lineTo(400, 220)
-  ctx.fill()
-  for (let i = 0; i < 6; i += 1) {
-    rect(ctx, 168 - i * 10, 150 + i * 12, 144 + i * 20, 8, i % 2 ? '#2a1c18' : '#3a2820')
+function boss(ctx:Canvas,n:number,t:number){
+  const {box,oval,tip,bead,face,star}=brushes(ctx)
+  const x=143,y=66+round(2*Math.sin(t*2.5)), flap=round(4*Math.sin(t*5))
+  const lilac='#cfa4ff', blue='#634da0', jade='#218385'
+  oval(x,94,31,4,ink)
+  function horn(a:number,b:number,s:number){
+    tip(a,b,7,17,ink,s*6)
+    tip(a,b-1,5,13,gold,s*5)
+    tip(a,b-5,3,9,cream,s*4)
   }
-
-  ctx.fillStyle = '#120c10'
-  ctx.beginPath()
-  ctx.moveTo(196, 150)
-  ctx.lineTo(196, 70)
-  ctx.lineTo(214, 48)
-  ctx.lineTo(266, 48)
-  ctx.lineTo(284, 70)
-  ctx.lineTo(284, 150)
-  ctx.fill()
-  ctx.fillStyle = '#2a1c18'
-  ctx.fillRect(210, 78, 60, 50)
-  radialLight(ctx, 240, 70, 50, 'rgba(255, 236, 180, 0.4)')
-  flame(ctx, 228, 78, t, 22, true)
-  flame(ctx, 244, 76, t + 0.5, 26, true)
-
-  for (const x of [150, 318]) {
-    ctx.save()
-    ctx.translate(x, 168)
-    ctx.rotate(x < 200 ? -0.2 : 0.2)
-    ctx.fillStyle = '#c4a06a'
-    ctx.fillRect(-3, -70, 6, 70)
-    ctx.fillStyle = '#ffe08a'
-    ctx.fillRect(-2, -78, 4, 12)
-    flame(ctx, -4, -70, t + x, 16, true)
-    ctx.restore()
+  function crown(a:number,b:number){
+    for(const s of [-1,0,1]){
+      tip(a+s*7,b,6,12,ink,s*3)
+      tip(a+s*7,b-1,4,9,gold,s*3)
+      oval(a+s*10,b-12,2,2,cream)
+    }
+    box(a-11,b,23,4,ink)
+    box(a-10,b,21,2,gold)
+    bead(a,b,3,4,red)
   }
-
-  fogBank(ctx, t, w, 120, 'rgba(255, 120, 40, 0.08)', 6)
-  ground(ctx, w, h, '#241410', '#100808')
-  particles(ctx, t, w, h, 48, '#ffe08a', 28, true, 12)
+  function wings(c:string){
+    for(const s of sides){
+      for(let j=0;j<3;j++){
+        const a=x+s*(23+j*8),b=y+5-j*7+flap
+        tip(a,b,11,20,ink,8*s)
+        tip(a,b-3,8,14,c,6*s)
+        oval(a+s*8,b-20,2,2,gold)
+      }
+    }
+  }
+  switch(n){
+    case 1: // Pip, a pumpkin with a sprouting tail
+      for(const s of sides){
+        horn(x+s*17,y-11,s)
+        bead(x+s*23,y+16,9,8,'#89c85b',jade)
+      }
+      box(x-3,y-32,7,16,ink)
+      box(x-2,y-31,4,12,jade)
+      bead(x+8,y-31,9,5,mint,jade)
+      for(const s of [...sides,0])bead(x+s*14,y,15,s?20:24,s?'#ff8535':gold,'#c7452f')
+      face(x,y,8,t)
+      break
+    case 2:
+      for(const s of sides){
+        const a=x+s*35,b=y-6+s*flap
+        bead(a,y+8,6,13,red)
+        bead(a,b,12,12,peach)
+        tip(a,b-2,5,12,ink,s*5)
+        for(let j=0;j<3;j++)bead(x+s*(30-j*6),y+18+j,5,6,red)
+      }
+      bead(x,y+5,28,17,peach)
+      face(x,y+4,12,t)
+      bead(x,y-13,19,6,blue,plum)
+      box(x-14,y-24,29,11,ink)
+      box(x-12,y-23,25,9,cream)
+      star(x,y-19,red)
+      break
+    case 3:
+      for(const s of sides)bead(x+s*24,y+flap,7,10,mint,jade)
+      bead(x,y,22,24,cream,'#e99467')
+      for(let i=-2;i<=2;i++)oval(x+i*8,y+15+(i%2)*3,5,7,cream)
+      oval(x,y-19,18,6,gold)
+      tip(x,y-20,10,25,red,flap)
+      tip(x,y-20,7,19,gold,flap)
+      tip(x,y-20,4,12,cream)
+      face(x,y,9,t)
+      break
+    case 4:
+      wings(blue)
+      for(const s of sides){
+        tip(x+s*14,y-6,11,26,ink,s*8)
+        tip(x+s*14,y-8,8,20,peach,s*7)
+      }
+      bead(x,y,22,18,lilac,blue)
+      face(x,y,9,t)
+      bead(x,y+19,10,9,gold)
+      box(x-8,y+21,17,2,ink)
+      break
+    case 5:
+      for(const s of sides){
+        bead(x+s*20,y-12,10,10,'#fc9762')
+        bead(x+s*20,y-12,6,6,red)
+      }
+      bead(x,y,26,21,'#fc9762')
+      oval(x,y+6,13,8,cream)
+      face(x,y,10,t,true)
+      box(x-11,y-25,22,7,ink)
+      box(x-10,y-24,20,5,cream)
+      for(let i=-4;i<=4;i++)bead(x+i*7,y+20+round(Math.sin(i+t)*3),7,6,'#cafff6',jade)
+      break
+    case 6:
+      for(const s of sides){
+        bead(x+s*22,y+12,13,15,peach)
+        bead(x+s*25,y-9+flap,19,20,red)
+        bead(x+s*29,y-11+flap,10,12,gold)
+        bead(x+s*29,y-11+flap,5,7,plum)
+        horn(x+s*7,y-14,s)
+      }
+      bead(x,y+10,10,17,gold)
+      bead(x,y-4,16,15,cream)
+      face(x,y-4,6,t)
+      break
+    case 7:
+      for(const s of sides)bead(x+s*21,y+17,11,8,mint,jade)
+      bead(x,y+6,23,16,mint,jade)
+      bead(x,y-12,32,18,lilac,blue)
+      for(let i=-2;i<=2;i++)oval(x+i*11,y-19+(i%2)*4,4,3,cream)
+      for(const s of sides){
+        bead(x+s*14,y,9,9,mint,jade)
+        oval(x+s*14,y,5,5,cream)
+      }
+      face(x,y,14,t)
+      break
+    case 8:
+      bead(x,y+16,26,14,wine,plum)
+      for(const s of sides)bead(x+s*17,y+24,9,5,peach)
+      for(const s of [...sides,0]){
+        const a=x+s*25,b=y+(s?s*flap:-9)
+        for(const d of sides)tip(a+d*9,b,8,25,ink,d*5)
+        bead(a,b,17,16,s?peach:gold)
+        oval(a,b+5,9,6,cream)
+        face(a,b,6,t+s*.5)
+        bead(a,b+16,5,4,gold)
+      }
+      break
+    case 9:
+      for(const s of sides){
+        bead(x+s*29,y+9+s*flap,10,12,red)
+        bead(x+s*29,y+4+s*flap,8,5,peach)
+      }
+      bead(x,y+3,25,22,'#ad7783',plum)
+      box(x-17,y+7,35,11,ink)
+      for(let i=-2;i<=2;i++)tip(x+i*6,y+16,2,7+(i%2)*2,gold)
+      for(let i=-1;i<=1;i++)bead(x+i*11,y-25+(i%2)*5,11,10,cream,'#d99872')
+      box(x-15,y-20,31,7,cream)
+      face(x,y-5,10,t)
+      break
+    case 10:
+      for(const s of sides){
+        tip(x+s*14,y,12,32,ink,s*7)
+        tip(x+s*14,y-4,9,23,lilac,s*6)
+        bead(x+s*25,y+10,12,8,blue,plum)
+        star(x+s*34,y+flap,cream)
+      }
+      bead(x,y,24,20,lilac,blue)
+      oval(x,y-12,6,6,cream)
+      oval(x+2,y-14,5,5,lilac)
+      face(x,y+2,9,t)
+      for(const s of sides)for(let j=0;j<2;j++)box(x+s*20-5,y+3+j*4,11,1,ink)
+      break
+    case 11:
+      box(x-29,y,59,24,ink)
+      box(x-27,y,55,22,gold)
+      box(x-22,y,45,19,wine)
+      oval(x,y+9,13,6,peach)
+      for(let i=-3;i<=3;i++)tip(x+i*7,y+17,3,6,cream)
+      bead(x,y-10+flap,30,15,gold)
+      box(x-26,y-17+flap,53,13,'#b7643f')
+      face(x,y-10+flap,10,t)
+      crown(x,y-24+flap)
+      break
+    case 12:
+      wings(red)
+      for(const s of sides){
+        horn(x+s*20,y-8,s)
+        bead(x+s*10,y-21,7,21,cream,peach)
+        oval(x+s*10,y-23,3,14,peach)
+        bead(x+s*14,y+18,11,8,red)
+      }
+      bead(x,y,24,19,cream,peach)
+      crown(x,y-17)
+      face(x,y,9,t)
+      bead(x,y+19,7,7,red)
+      star(x,y+19,cream)
+  }
 }
 
-function drawAbyss(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  const { t, w, h } = scene
-  skyGradient(ctx, w, h, [[0, '#140608'], [0.4, '#3a0c0c'], [1, '#6a1808']])
-
-  const pulse = 28 + Math.sin(t * 2.4) * 6
-  radialLight(ctx, 188, 58, 100, 'rgba(255, 140, 40, 0.45)')
-  ctx.strokeStyle = 'rgba(255, 200, 90, 0.65)'
-  ctx.lineWidth = 5
-  ctx.beginPath()
-  ctx.arc(188, 58, pulse + 16, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.fillStyle = '#1a0808'
-  ctx.beginPath()
-  ctx.arc(188, 58, pulse, 0, Math.PI * 2)
-  ctx.fill()
-  radialLight(ctx, 188, 58, 18, 'rgba(255, 244, 200, 0.7)')
-
-  const ocean = ctx.createLinearGradient(0, 150, 0, h)
-  ocean.addColorStop(0, '#ff7a1a')
-  ocean.addColorStop(0.4, '#c2410c')
-  ocean.addColorStop(1, '#4a1008')
-  ctx.fillStyle = ocean
-  ctx.fillRect(0, 168, w, h - 168)
-  for (let x = 0; x < w; x += 16) {
-    const y = 168 + Math.sin(t * 3 + x * 0.05) * 4
-    rect(ctx, x, y, 12, 3, 'rgba(255, 220, 140, 0.35)')
+// Cache static scenery between animation frames.
+const backgrounds = new Map<number,HTMLCanvasElement>()
+export function drawHellBackdrop(ctx:Canvas,level:number,scene:SceneDraw){
+  const n=Math.min(12,Math.max(1,Math.round(level)))
+  let bg=backgrounds.get(n)
+  if(!bg){
+    bg=document.createElement('canvas')
+    bg.width=480
+    bg.height=240
+    landscape(bg.getContext('2d')!,n)
+    backgrounds.set(n,bg)
   }
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0,0,480,240)
+  ctx.clip()
+  ctx.drawImage(bg,0,0)
+  const t=scene.reducedMotion?0:Math.floor(scene.t*12)/12
+  boss(ctx,n,t)
+  const {star}=brushes(ctx)
+  for(let i=0;i<10;i++)star((i*67+13)%239,98-(i*41+8*t)%95,palettes[n-1][4])
+  ctx.restore()
+}
 
-  const rise = 150 - Math.sin(t * 0.8) * 8
-  ctx.fillStyle = '#0c0608'
-  ctx.beginPath()
-  ctx.moveTo(250, rise + 70)
-  ctx.lineTo(214, rise + 20)
-  ctx.lineTo(230, rise)
-  ctx.lineTo(250, rise - 18)
-  ctx.lineTo(270, rise)
-  ctx.lineTo(286, rise + 20)
-  ctx.closePath()
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(230, rise + 16)
-  ctx.quadraticCurveTo(170, rise - 10, 140, rise + 30)
-  ctx.quadraticCurveTo(190, rise + 10, 230, rise + 24)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(270, rise + 16)
-  ctx.quadraticCurveTo(330, rise - 10, 360, rise + 30)
-  ctx.quadraticCurveTo(310, rise + 10, 270, rise + 24)
-  ctx.fill()
-  radialLight(ctx, 240, rise + 8, 10, 'rgba(255, 80, 30, 0.9)')
-  radialLight(ctx, 260, rise + 8, 10, 'rgba(255, 80, 30, 0.9)')
-
-  for (let i = 0; i < 5; i += 1) {
-    const x = 70 + i * 80
-    const y = 150 + Math.sin(t * 1.3 + i) * 8
-    ctx.fillStyle = '#1a1014'
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(x + 36, y - 8)
-    ctx.lineTo(x + 48, y + 10)
-    ctx.lineTo(x + 8, y + 16)
-    ctx.fill()
+export function drawHellElevator(ctx:Canvas,scene:SceneDraw){
+  const {box,bead,tip,face,star}=brushes(ctx)
+  const t=scene.reducedMotion?0:Math.floor(scene.t*12)/12
+  const x=53,b=94+round(scene.drop/2),happy=scene.mood==='happy'
+  const y=b-20+round(Math.sin(t*4)*(happy?3:1))
+  for(const s of sides){
+    const a=x+s*23
+    box(a-1,0,3,b,ink)
+    for(let i=b;i>0;i-=6)box(a-1,i,2,3,gold)
+    bead(a,b-2,4,5,gold)
+    tip(x+s*10,y,6,18,ink,s*4)
+    tip(x+s*10,y-3,4,12,cream,s*4)
+    bead(x+s*7,b-4,5,4,plum)
   }
-
-  particles(ctx, t, w, h, 70, '#ffe08a', 36, true, 13)
-  particles(ctx, t, w, h, 30, '#ff7a1a', 22, false, 15)
+  bead(x,y+10,10,9,'#37c8b6',plum)
+  bead(x,y,14,12,scene.mood==='singed'?'#a5809e':peach,red)
+  face(x,y,6,t,happy)
+  box(x-10,y+10,21,3,gold)
+  box(x-17,y+12,10,3,gold)
+  if(scene.mood==='tense'||scene.mood==='descend')bead(x+13,y-7,3,4,mint)
+  if(happy)star(x,y-17,cream)
+  if(scene.mood==='singed')tip(x,y-11,5,13,gold,3)
+  box(x-29,b,59,9,ink)
+  box(x-27,b+1,55,2,cream)
+  box(x-26,b+3,53,4,wine)
+  for(let i=-2;i<=2;i++)box(x+i*11-1,b+4,3,2,gold)
 }
 
-const DRAWERS = [
-  drawAshenThreshold,
-  drawBridge,
-  drawCatacombs,
-  drawBelltower,
-  drawCaldera,
-  drawBasilica,
-  drawMire,
-  drawColosseum,
-  drawForge,
-  drawEclipse,
-  drawThrone,
-  drawAbyss,
-]
-
-export function drawHellBackdrop(
-  ctx: CanvasRenderingContext2D,
-  level: number,
-  scene: SceneDraw,
-) {
-  const drawer = DRAWERS[Math.min(12, Math.max(1, level)) - 1]
-  drawer(ctx, scene)
-  if (!scene.reducedMotion) particles(ctx, scene.t, scene.w, scene.h, 16, level >= 8 ? '#ffe08a' : '#e8d0a8', 18, true, 2)
-  haze(ctx, scene.w, scene.h - 50, 40, 'rgba(10, 6, 8, 0.18)')
-}
-
-export function drawHellElevator(ctx: CanvasRenderingContext2D, scene: SceneDraw) {
-  drawReliquary(ctx, scene)
-}
-
-export function drawHellLevel(
-  ctx: CanvasRenderingContext2D,
-  level: number,
-  scene: SceneDraw,
-) {
-  drawHellBackdrop(ctx, level, scene)
-  drawHellElevator(ctx, scene)
+export function drawHellLevel(ctx:Canvas,level:number,scene:SceneDraw){
+  drawHellBackdrop(ctx,level,scene)
+  drawHellElevator(ctx,scene)
 }
