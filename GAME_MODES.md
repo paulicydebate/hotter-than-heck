@@ -53,7 +53,7 @@ Before launch, specify the schedule and time zone, unfilled seats, round versus 
 
 The current app stores career Elo, rank badges, category mastery and achievements locally. The standing is a comparison against a modeled 10,000-player distribution. A live ranked ladder requires authoritative results and persistent player identities.
 
-Daily category selection currently sorts the seeded shuffle by difficulty and unique ID. This cancels the date-dependent order and can repeat the same five questions. Preserve seeded variation within difficulty bands in a future question-selection change.
+Category dailies draw one question from each of five ascending difficulty bands. A band cycles through its shuffled deck before repeating. The deck is deterministic for a given category and bank. UTC midnight advances all decks by one.
 
 ## Verification
 

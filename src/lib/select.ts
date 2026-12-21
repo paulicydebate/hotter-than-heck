@@ -1,3 +1,4 @@
+import { rotateCategory } from './categoryRotation'
 import { QUESTION_BANK, questionsForCategory } from './bank'
 import { hashString, mulberry32, pickOne, shuffleInPlace } from './rng'
 import type { Question } from './types'
@@ -36,30 +37,7 @@ export function dailySwapReserve(dateKey: string, ladder: Question[]): Question[
 }
 
 export function buildCategoryDaily(categoryId: string, dateKey: string): Question[] {
-  const pool = questionsForCategory(categoryId)
-  const rng = mulberry32(hashString(`99percent-category-v1-${categoryId}-${dateKey}`))
-  const shuffled = shuffleInPlace([...pool], rng)
-  const sorted = [...shuffled].sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id))
-
-  if (sorted.length <= 5) return sorted
-
-  const picks: Question[] = []
-  const used = new Set<string>()
-  const targets = [0.1, 0.3, 0.5, 0.7, 0.9]
-
-  for (const target of targets) {
-    const index = Math.min(sorted.length - 1, Math.floor(target * (sorted.length - 1)))
-    let chosen = sorted[index]
-    if (used.has(chosen.id)) {
-      const fallback = sorted.find((question) => !used.has(question.id))
-      if (!fallback) break
-      chosen = fallback
-    }
-    used.add(chosen.id)
-    picks.push(chosen)
-  }
-
-  return picks.sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id))
+  return rotateCategory(questionsForCategory(categoryId), categoryId, dateKey)
 }
 
 export function categorySwapReserve(categoryId: string, dateKey: string, run: Question[]): Question[] {
@@ -115,3 +93,4 @@ export function takeSwapQuestion(
     reserve: reserve.filter((question) => question.id !== next.id),
   }
 }
+
