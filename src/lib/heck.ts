@@ -6,18 +6,18 @@ export type HellLevel = {
 }
 
 export const HELL_LEVELS: HellLevel[] = [
-  { level: 1, name: 'Brimstone Orchard', shortName: 'BRIMSTONE ORCHARD', boss: 'Pip' },
-  { level: 2, name: 'Styx Ferry', shortName: 'STYX FERRY', boss: 'Cap’n Claw' },
-  { level: 3, name: 'Candle Crypt', shortName: 'CANDLE CRYPT', boss: 'Wick' },
-  { level: 4, name: 'The Last Chime', shortName: 'THE LAST CHIME', boss: 'Dingbat' },
-  { level: 5, name: 'Magma Baths', shortName: 'MAGMA BATHS', boss: 'Bubbles' },
-  { level: 6, name: 'Rose Cathedral', shortName: 'ROSE CATHEDRAL', boss: 'Sister Moth' },
-  { level: 7, name: 'Hexcap Bog', shortName: 'HEXCAP BOG', boss: 'Morel' },
-  { level: 8, name: 'Bone Bowl', shortName: 'BONE BOWL', boss: 'Cerberus' },
-  { level: 9, name: 'Devil’s Bakery', shortName: 'DEVIL’S BAKERY', boss: 'Kiln' },
-  { level: 10, name: 'Eclipse Peak', shortName: 'ECLIPSE PEAK', boss: 'Luna' },
-  { level: 11, name: 'The Gilt Vault', shortName: 'THE GILT VAULT', boss: 'Taxman' },
-  { level: 12, name: 'Heart of Heck', shortName: 'HEART OF HECK', boss: 'Beelzebun' },
+  { level: 1, name: 'Gallows Wood', shortName: 'GALLOWS WOOD', boss: 'The Flayed Stag' },
+  { level: 2, name: 'River Styx', shortName: 'RIVER STYX', boss: 'Charon' },
+  { level: 3, name: 'Ossuary', shortName: 'OSSUARY', boss: 'Marrow' },
+  { level: 4, name: 'Belfry', shortName: 'BELFRY', boss: 'Vesper' },
+  { level: 5, name: 'Slag Pit', shortName: 'SLAG PIT', boss: 'Gorehorn' },
+  { level: 6, name: 'Black Chapel', shortName: 'BLACK CHAPEL', boss: 'The Apostate' },
+  { level: 7, name: 'Rotfen', shortName: 'ROTFEN', boss: 'Mire Wyrm' },
+  { level: 8, name: 'Blood Pit', shortName: 'BLOOD PIT', boss: 'Cerberus' },
+  { level: 9, name: 'Ironworks', shortName: 'IRONWORKS', boss: 'The Warden' },
+  { level: 10, name: 'Dead Sun', shortName: 'DEAD SUN', boss: 'Azrael' },
+  { level: 11, name: 'Vault of Greed', shortName: 'VAULT OF GREED', boss: 'Mammon' },
+  { level: 12, name: 'Ninth Gate', shortName: 'NINTH GATE', boss: 'Lucifer' },
 ]
 
 export function clampLevel(level: number): number {
@@ -41,7 +41,7 @@ export function hellLevelFor(level: number): HellLevel {
 
 const LEVEL_TEMPS = [150, 260, 360, 450, 540, 666, 730, 790, 850, 910, 960, 999]
 
-/** Named descent temperatures from Brimstone Orchard through the Heart of Heck. */
+/** Named descent temperatures from Gallows Wood through the Ninth Gate. */
 export function temperatureForLevel(level: number): number {
   return LEVEL_TEMPS[clampLevel(level) - 1]
 }
