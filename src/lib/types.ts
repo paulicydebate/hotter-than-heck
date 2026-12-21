@@ -50,6 +50,7 @@ export type AnswerRecord = {
 }
 
 export type RunState = {
+  session?: string
   mode: RunMode
   title: string
   dateKey: string

@@ -1,6 +1,6 @@
-import { cornerCutterEliminations } from '../lib/edges'
-import { QUESTION_MS, scoreQuestion } from '../lib/score'
-import { takeSwapQuestion } from '../lib/select'
+import { cornerCutterEliminations } from '../lib/edges.ts'
+import { QUESTION_MS, scoreQuestion } from '../lib/score.ts'
+import { takeSwapQuestion } from '../lib/select.ts'
 import type { EdgeId, Question, RunMode, RunState } from '../lib/types'
 
 export function createRun(options: {
@@ -247,3 +247,4 @@ function finishQuestion(
 export function edgeAvailable(run: RunState, id: EdgeId): boolean {
   return run.phase === 'answering' && !run.edgesUsed[id]
 }
+

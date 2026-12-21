@@ -1,3 +1,5 @@
+import { categories } from '../lib/catalog'
+import { KEY, LAST, request, guest } from '../lib/api'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { loadProfile, saveProfile } from '../lib/storage'
 import { SOLO_EDGES, ONE_VS_X_EDGES } from '../lib/edges'
@@ -5,9 +7,29 @@ import { rankForElo } from '../lib/ranks'
 import { CavernScene } from './CavernScene'
 import { CornerCutterIcon, DoubleDipIcon, SwapIcon } from './pixel/EdgeIcons'
 
-type Player = { id: string; name: string; elo: number; games: number; currentRoom: string | null }
-type Account = { me: Player; board: Player[]; next: number; revision: number; key?: string }
+type Player = {
+  overall: number
+  soloElo: number
+  showElo: number
+  id: string
+  name: string
+  elo: number
+  games: number
+  currentRoom: string | null
+}
+type Account = {
+  cut: number
+  rooms: { code: string; host: string; count: number }[]
+  me: Player
+  board: Player[]
+  next: number
+  revision: number
+  key?: string
+}
 type Match = {
+  kind: 'custom' | 'ranked' | 'show'
+  options?: { seconds: number; rounds: number; edges: boolean; category: string; low: number; high: number }
+
   code: string
   scheduled: number | null
   phase: 'lobby' | 'answer' | 'reveal' | 'finished' | 'cancelled'
@@ -29,26 +51,18 @@ type Match = {
   question?: { id: string; prompt: string; choices: string[]; correct?: number }
 }
 
-const KEY = 'heck-arena-key'
-const LAST = 'heck-arena-last'
-async function request<T>(action: string, data: object = {}, key = localStorage.getItem(KEY)): Promise<T> {
-  const response = await fetch('/api/arena', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) },
-    body: JSON.stringify({ ...data, action }),
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!response.headers.get('content-type')?.includes('application/json'))
-    throw Error('The live server is offline. Solo play is available.')
-  const result = await response.json()
-  if (!response.ok) throw Error(result.error || 'Try again')
-  return result
-}
-
 export function Online() {
   const [user, setUser] = useState<Account>()
   const [game, setGame] = useState<Match>()
-  const [name, setName] = useState(() => loadProfile().displayName)
+  const [options, configure] = useState({
+    seconds: 25,
+    rounds: 12,
+    low: 1,
+    high: 12,
+    category: '',
+    edges: true,
+    listed: false,
+  })
   const [key, setKey] = useState('')
   const [code, setCode] = useState('')
   const [msg, tell] = useState('')
@@ -71,14 +85,14 @@ export function Online() {
       setBusy(false)
     }
   }
-  async function login(create = false, credential = localStorage.getItem(KEY)) {
-    const account = await request<Account>(create ? 'register' : 'account', { name }, credential)
+  async function login(credential = localStorage.getItem(KEY)) {
+    const account = await request<Account>('account', {}, credential || (await guest()))
     const nextKey = account.key || credential
     if (nextKey !== localStorage.getItem(KEY)) localStorage.removeItem(LAST)
     if (nextKey) localStorage.setItem(KEY, nextKey)
     setUser(account)
     setKey('')
-    reveal(create)
+    reveal(false)
     const active = account.me.currentRoom
     if (active) {
       localStorage.setItem(LAST, active)
@@ -92,7 +106,7 @@ export function Online() {
     }
   }
   const resume = useEffectEvent(() => {
-    if (localStorage.getItem(KEY)) void act(() => login())
+    void act(() => login())
   })
   useEffect(() => {
     const init = setTimeout(resume, 0)
@@ -153,17 +167,8 @@ export function Online() {
     return (
       <section className="hero online">
         <h1>ENTER THE ARENA</h1>
-        <p>Choose a public name for ranked play. Solo progress stays on this device until you back it up.</p>
-        <input
-          className="name-input"
-          aria-label="Arena name"
-          placeholder="Arena name"
-          maxLength={20}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button disabled={busy} className="primary-btn" onClick={() => void act(() => login(true))}>
-          CREATE ACCOUNT
+        <button className="primary-btn" disabled={busy} onClick={() => void act(() => login(null))}>
+          {busy ? 'ENTERING…' : 'PLAY AS GUEST'}
         </button>
         <input
           className="name-input"
@@ -174,11 +179,7 @@ export function Online() {
           value={key}
           onChange={(e) => setKey(e.target.value)}
         />
-        <button
-          disabled={busy}
-          className="secondary-btn"
-          onClick={() => void act(() => login(false, key.trim()))}
-        >
+        <button disabled={busy} className="secondary-btn" onClick={() => void act(() => login(key.trim()))}>
           SIGN IN
         </button>
         {notice}
@@ -195,7 +196,9 @@ export function Online() {
     const shared = game.players.filter((p) => p.winner)
     return (
       <section className="online hero">
-        <h1>{game.scheduled ? '1 VS 99 LIVE' : 'ROOM ' + game.code}</h1>
+        <h1>
+          {game.scheduled ? '1 VS 99 LIVE' : game.kind === 'ranked' ? 'RANKED DUEL' : 'ROOM ' + game.code}
+        </h1>
         {notice}
         {msg && (
           <button
@@ -214,10 +217,12 @@ export function Online() {
           <>
             <p>
               {game.scheduled
-                ? 'Starts ' + new Date(game.scheduled).toLocaleString() + ' with 100 entrants.'
-                : 'Share the room code. Everyone gets 12 questions and 25 seconds each. Highest total wins.'}
+                ? 'Starts ' + new Date(game.scheduled).toLocaleString() + ' with 10–100 entrants.'
+                : game.kind === 'ranked'
+                  ? 'Waiting for an opponent. The duel starts automatically.'
+                  : `Share the code · ${game.options?.rounds} questions · ${game.options?.seconds}s each · ${game.options?.edges ? 'Edges enabled' : 'No Edges'}`}
             </p>
-            {game.host && !game.scheduled && (
+            {game.host && game.kind === 'custom' && (
               <button
                 className="primary-btn"
                 disabled={busy || game.players.length < 2}
@@ -231,7 +236,7 @@ export function Online() {
             </button>
           </>
         )}
-        {game.phase === 'cancelled' && <p>Lobby closed without a match. No rating change.</p>}
+        {game.phase === 'cancelled' && <p>Match cancelled. No rating change.</p>}
         {game.phase === 'finished' && (
           <h2>{!game.scheduled && shared.length > 1 ? 'Shared victory' : winner.name + ' wins'}</h2>
         )}
@@ -259,6 +264,7 @@ export function Online() {
             <strong>
               Q {game.round} · {Math.ceil(game.remaining / 1000)}s · {remaining.length} playing
             </strong>
+            {game.scheduled && remaining.length === 2 && <strong>FINAL TWO · SUDDEN DEATH</strong>}
             {game.scheduled && (
               <p>
                 {self.out
@@ -301,45 +307,47 @@ export function Online() {
                 )
               })}
             </div>
-            {game.phase === 'answer' && (!game.scheduled || featured) && (
-              <div className="edges">
-                {(game.scheduled ? ONE_VS_X_EDGES : SOLO_EDGES).map((e) => (
-                  <button
-                    key={e.id}
-                    title={e.description}
-                    className={'edge ' + (self.armed && e.id === 'double' ? 'armed' : '')}
-                    disabled={locked || self.used.includes(e.id)}
-                    onClick={() => play('submit', { edge: e.id })}
-                  >
-                    {e.id === 'corner' ? (
-                      <CornerCutterIcon />
-                    ) : e.id === 'double' ? (
-                      <DoubleDipIcon />
-                    ) : e.id === 'swap' ? (
-                      <SwapIcon />
-                    ) : e.id === 'quick-draw' ? (
-                      'ϟ'
-                    ) : (
-                      '●●●'
-                    )}
-                    <span>{e.name}</span>
-                    <small>
-                      {self.used.includes(e.id)
-                        ? self.armed && e.id === 'double'
-                          ? 'Armed'
-                          : 'Used'
-                        : {
-                            corner: 'Remove 2 wrong',
-                            double: 'Second try',
-                            swap: 'Replace question',
-                            'quick-draw': 'First answer',
-                            'crowd-call': 'Most votes',
-                          }[e.id]}
-                    </small>
-                  </button>
-                ))}
-              </div>
-            )}
+            {game.phase === 'answer' &&
+              game.options?.edges !== false &&
+              (!game.scheduled || (featured && remaining.length > 2)) && (
+                <div className="edges">
+                  {(game.scheduled ? ONE_VS_X_EDGES : SOLO_EDGES).map((e) => (
+                    <button
+                      key={e.id}
+                      title={e.description}
+                      className={'edge ' + (self.armed && e.id === 'double' ? 'armed' : '')}
+                      disabled={locked || self.used.includes(e.id)}
+                      onClick={() => play('submit', { edge: e.id })}
+                    >
+                      {e.id === 'corner' ? (
+                        <CornerCutterIcon />
+                      ) : e.id === 'double' ? (
+                        <DoubleDipIcon />
+                      ) : e.id === 'swap' ? (
+                        <SwapIcon />
+                      ) : e.id === 'quick-draw' ? (
+                        'ϟ'
+                      ) : (
+                        '●●●'
+                      )}
+                      <span>{e.name}</span>
+                      <small>
+                        {self.used.includes(e.id)
+                          ? self.armed && e.id === 'double'
+                            ? 'Armed'
+                            : 'Used'
+                          : {
+                              corner: 'Remove 2 wrong',
+                              double: 'Second try',
+                              swap: 'Replace question',
+                              'quick-draw': 'First answer',
+                              'crowd-call': 'Most votes',
+                            }[e.id]}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              )}
             <p>
               {q.correct != null
                 ? 'Correct · ' + q.choices[q.correct] + ' · +' + self.earned + ' pts'
@@ -373,19 +381,83 @@ export function Online() {
   return (
     <section className="hero online">
       <h1>
-        {me.name} · {me.elo} ELO
+        {me.name} · {me.overall} OVERALL
       </h1>
       <p>
-        {rankForElo(me.elo).name} · {me.games} ranked matches
+        {rankForElo(me.overall).name} · Solo {me.soloElo} · Ranked {me.elo} · Show {me.showElo}
       </p>
       {notice}
-      <p>
-        Group Head-to-Head · Same 12 questions. Highest score wins. Use each solo Edge once. A swap keeps the
-        shared clock running.
-      </p>
-      <button className="primary-btn" disabled={busy} onClick={() => play('create')}>
-        HOST GROUP MATCH
+      <button className="primary-btn" disabled={busy} onClick={() => play('ranked')}>
+        RANKED DUEL
       </button>
+      <p>Automatic pairing · 12 questions · 25s · All three solo Edges</p>
+      <details>
+        <summary>Custom group match · Unranked</summary>
+        <label>
+          Topic{' '}
+          <select
+            value={options.category}
+            onChange={(e) => configure({ ...options, category: e.target.value })}
+          >
+            <option value="">All topics</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.count})
+              </option>
+            ))}
+          </select>
+        </label>
+        {(['rounds', 'seconds', 'low', 'high'] as const).map((k) => (
+          <label key={k}>
+            {{ rounds: 'Questions', seconds: 'Seconds', low: 'Minimum tier', high: 'Maximum tier' }[k]}
+            <select
+              value={options[k]}
+              onChange={(e) => configure({ ...options, [k]: Number(e.target.value) })}
+            >
+              {(k === 'rounds'
+                ? [5, 10, 12, 20]
+                : k === 'seconds'
+                  ? [10, 15, 25, 40]
+                  : Array.from({ length: 12 }, (_, i) => i + 1)
+              ).map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <label>
+          Enable Edges
+          <input
+            type="checkbox"
+            checked={options.edges}
+            onChange={() => configure({ ...options, edges: !options.edges })}
+          />
+        </label>
+        <label>
+          List publicly
+          <input
+            type="checkbox"
+            checked={options.listed}
+            onChange={() => configure({ ...options, listed: !options.listed })}
+          />
+        </label>
+        <button className="secondary-btn" disabled={busy} onClick={() => play('create', { options })}>
+          HOST GROUP MATCH
+        </button>
+      </details>
+      <button className="secondary-btn" disabled={busy} onClick={() => void act(() => login())}>
+        REFRESH PUBLIC ROOMS
+      </button>
+      {user.rooms.map((r) => (
+        <button
+          key={r.code}
+          className="secondary-btn"
+          disabled={busy}
+          onClick={() => play('join', { code: r.code })}
+        >
+          {r.host} · {r.count} playing
+        </button>
+      ))}
       <div className="room-entry">
         <input
           className="name-input"
@@ -399,7 +471,7 @@ export function Online() {
         </button>
       </div>
       <h3>1 vs 99 · {new Date(user.next).toLocaleString()}</h3>
-      <p>Queue opens 15 minutes before showtime. All 100 seats must fill.</p>
+      <p>Queue opens 15 minutes before showtime. 10–100 players.</p>
       {now >= user.next ? (
         <button className="secondary-btn" onClick={() => void act(() => login())}>
           NEXT SHOW
@@ -416,8 +488,9 @@ export function Online() {
       <details>
         <summary>Show rules and Edges</summary>
         <p>
-          One random entrant faces 99 opponents. A miss promotes the highest ranked survivor from the crowd.
-          Each round cuts the bottom 15% of the remaining crowd. Last player standing wins.
+          One random entrant faces the crowd. A miss promotes the highest ranked survivor from the crowd. Each
+          round cuts the bottom {user.cut}% of the remaining crowd. The last two play sudden death without
+          Edges.
         </p>
         {ONE_VS_X_EDGES.map((e) => (
           <p key={e.id}>
@@ -425,18 +498,36 @@ export function Online() {
           </p>
         ))}
       </details>
-      <h3>Ranked leaderboard</h3>
+      <h3>Overall leaderboard</h3>
       {!user.board.length && <p>Complete the first match to appear here.</p>}
       {user.board.map((p, i) => (
         <div key={p.id} className="score-row">
           <span>
             {i + 1}. {p.name}
           </span>
-          <strong>{p.elo}</strong>
+          <strong>{p.overall}</strong>
         </div>
       ))}
       <details open={showKey} onToggle={(e) => reveal(e.currentTarget.open)}>
-        <summary>Account key &amp; solo backups</summary>
+        <summary>Guest key &amp; solo backups</summary>
+        <p>Clearing browser data removes your local identity. Keep your key to play on another device.</p>
+        <input
+          className="name-input"
+          type="password"
+          aria-label="Restore existing key"
+          placeholder="Existing account key"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+        />
+        <button
+          className="secondary-btn"
+          disabled={busy || !key.trim()}
+          onClick={() => {
+            if (confirm('Switch guests? Save your current key first.')) void act(() => login(key.trim()))
+          }}
+        >
+          USE EXISTING KEY
+        </button>
         <p>
           Save this private key in a password manager. Anyone with it can access your account. There is no
           email recovery.
@@ -480,6 +571,12 @@ export function Online() {
         <button
           className="ghost-btn"
           onClick={() => {
+            if (
+              !confirm(
+                'Save your private key before leaving. Without it you cannot restore this guest identity. Continue?',
+              )
+            )
+              return
             localStorage.removeItem(KEY)
             localStorage.removeItem(LAST)
             setUser(undefined)

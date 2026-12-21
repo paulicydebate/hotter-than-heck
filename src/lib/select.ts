@@ -1,6 +1,6 @@
-import { rotateCategory } from './categoryRotation'
-import { QUESTION_BANK, questionsForCategory } from './bank'
-import { hashString, mulberry32, pickOne, shuffleInPlace } from './rng'
+import { rotateCategory } from './categoryRotation.ts'
+import { QUESTION_BANK, questionsForCategory } from './bank.ts'
+import { hashString, mulberry32, pickOne, shuffleInPlace } from './rng.ts'
 import type { Question } from './types'
 
 function unusedPool(used: Set<string>, difficulty?: number): Question[] {

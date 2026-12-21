@@ -71,10 +71,10 @@ await call(a.key, 'backup', { profile: { version: 1, stats: { elo: 99999 } }, re
 await call(a.key, 'backup', { profile: { version: 1, stats: {} }, revision: 0 }, 400)
 assert.equal((await call(a.key, 'restore')).profile.stats.elo, 99999)
 assert.equal((await call(a.key, 'account')).me.elo, 1000)
-const { code } = await call(a.key, 'create')
-await call(b.key, 'join', { code })
+const { code } = await call(a.key, 'ranked')
+await call(b.key, 'ranked')
 await call(b.key, 'start', { code }, 400)
-await call(a.key, 'start', { code })
+await call(a.key, 'start', { code }, 400)
 for (let i = 1; i <= 12; i++) {
   const q = await call(a.key, 'state', { code })
   assert.equal(q.round, i)
@@ -99,3 +99,40 @@ assert.deepEqual(
 assert.equal(result.me.games, 1)
 assert.equal(result.me.currentRoom, null)
 console.log('SQLite settlement, alarm, account isolation and backup conflict checks passed')
+
+const startSolo = () => call(a.key, 'solo', { move: 'start', mode: 'daily' })
+const answerSolo = (r) => {
+  const q = r.questions[r.index]
+  return call(a.key, 'solo', {
+    move: 'choice',
+    session: r.session,
+    index: r.index,
+    question: q.id,
+    choice: bank.questions.find((x) => x.id === q.id).correctIndex,
+  })
+}
+const run = await startSolo()
+assert.equal(run.questions[0].correctIndex, undefined)
+assert.equal(run.questions[0].explanation, undefined)
+assert.deepEqual(run.questions[1], { id: '1' })
+assert.equal((await answerSolo(run)).phase, 'reveal')
+const after = (await call(a.key, 'account')).me
+assert.ok(after.soloElo > 1000)
+await answerSolo(await startSolo())
+assert.equal((await call(a.key, 'account')).me.soloElo, after.soloElo)
+const opts = { listed: true, rounds: 5, seconds: 10, edges: false, category: 'music', low: 1, high: 12 }
+const g = await call(a.key, 'create', { options: opts, ranked: true })
+assert.equal((await call(b.key, 'account')).rooms[0].code, g.code)
+await call(b.key, 'join', { code: g.code })
+await call(a.key, 'start', { code: g.code })
+await call(b.key, 'submit', { round: 1, code: g.code, edge: 'corner' }, 400)
+for (let i = 1; i <= 5; i++) {
+  const q = await call(a.key, 'state', { code: g.code })
+  assert.equal(q.remaining, 10000)
+  assert.equal(bank.questions.find((x) => x.id === q.question.id).categoryPath[0], 'Music')
+  await tick()
+  if (i < 5) await tick()
+}
+assert.equal((await call(a.key, 'account')).me.elo, after.elo)
+assert.equal((await call(a.key, 'account')).me.games, 1)
+console.log('Guest solo redaction, repeat protection and custom match isolation passed')

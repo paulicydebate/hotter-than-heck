@@ -1,7 +1,7 @@
 import type { AnswerRecord } from './types'
 
-export { QUESTION_MS, scoreQuestion } from './score'
-export { RANK_TIERS, nextRank, rankForElo } from './ranks'
+export { QUESTION_MS, scoreQuestion } from './score.ts'
+export { RANK_TIERS, nextRank, rankForElo } from './ranks.ts'
 
 export function ladderPercentile(rungReached: number, total = 12): number {
   const table = [6, 14, 24, 34, 44, 54, 64, 73, 81, 88, 93, 97, 99]
@@ -25,3 +25,4 @@ export function averageAnswerMs(answers: AnswerRecord[]): number {
   if (answers.length === 0) return 0
   return answers.reduce((sum, answer) => sum + answer.timeMs, 0) / answers.length
 }
+

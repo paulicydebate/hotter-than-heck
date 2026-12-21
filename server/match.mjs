@@ -15,6 +15,7 @@ export function room(code, scheduled, now) {
   return {
     code,
     scheduled,
+    kind: scheduled ? 'show' : 'custom',
     phase: 'lobby',
     round: 0,
     players: [],
@@ -29,7 +30,8 @@ export function seat(m, person) {
   m.players.push({ id: person.id, name: person.name, points: 0, time: 0, used: [], out: 0 })
 }
 function draw(m, tier) {
-  const pool = tiers[tier - 1].filter((q) => !m.history.includes(q.id))
+  let pool = tiers[tier - 1].filter((q) => !m.history.includes(q.id))
+  if (!pool.length) pool = tiers[tier - 1].filter((q) => q.id !== m.question)
   const q = pool[random(pool.length)]
   m.history.push(q.id)
   return q.id
@@ -39,10 +41,11 @@ function nextRound(m, now) {
   m.round++
   m.phase = 'answer'
   m.start = now
-  m.deadline = now + QUESTION_MS
+  m.deadline = now + (m.options?.seconds * 1000 || QUESTION_MS)
   m.sequence = 0
   m.tier = Math.min(12, m.round)
-  m.question = draw(m, m.tier)
+  m.question = m.deck?.[m.round - 1] ?? draw(m, m.tier)
+  m.tier = questions.get(m.question).difficulty
   for (const p of m.players)
     Object.assign(p, { answer: null, miss: null, armed: false, cut: [], swap: null, copy: null, earned: 0 })
 }
@@ -50,11 +53,11 @@ export function start(m, now) {
   check(m.phase === 'lobby', 'Already started')
   if (m.scheduled) {
     check(now >= m.scheduled, 'Wait for the scheduled start')
-    if (m.players.length !== CAPACITY) {
+    if (m.players.length < 10) {
       m.phase = 'cancelled'
       return
     }
-    m.featured = m.players[random(CAPACITY)].id
+    m.featured = m.players[random(m.players.length)].id
   } else check(m.players.length >= 2, 'Invite at least one other player')
   nextRound(m, now)
 }
@@ -67,12 +70,17 @@ export function submit(m, id, body, now) {
   check(!p.answer && !p.copy, 'Answer already locked')
   const q = question(m, p)
   if (body.edge !== undefined) {
+    check(
+      m.options?.edges !== false &&
+        (!m.scheduled || (m.featured === id && m.players.filter((player) => !player.out).length > 2)),
+      'Edges unavailable',
+    )
     const e = body.edge
     check(!p.used.includes(e), 'Already used')
     if (e === 'corner') p.cut = cornerCutterEliminations(q.correctIndex)
     else if (!m.scheduled && e === 'double') p.armed = true
     else if (!m.scheduled && e === 'swap') {
-      p.swap = draw(m, m.tier)
+      p.swap = m.replacements?.[m.round - 1] ?? draw(m, m.tier)
       p.miss = null
       p.cut = []
     } else if (m.scheduled && m.featured === id && (e === 'crowd-call' || e === 'quick-draw')) {
@@ -123,21 +131,44 @@ function grade(m, now) {
   for (const p of active) {
     const elapsed = (p.answer?.at ?? m.deadline) - m.start
     const correct = p.answer?.choice === question(m, p).correctIndex
-    p.earned = scoreQuestion({ tier: m.tier, correct, responseMs: elapsed }).points
+    p.earned = scoreQuestion({
+      tier: m.tier,
+      correct,
+      durationMs: m.deadline - m.start,
+      responseMs: elapsed,
+    }).points
     p.points += p.earned
     p.time += elapsed
   }
   if (m.scheduled) {
     const one = active.find((p) => p.id === m.featured)
     const crowd = active.filter((p) => p !== one).sort(best)
-    if (!one.earned) {
-      one.out = m.round
-      m.featured = crowd.shift().id
+    if (active.length === 2) {
+      m.idleFinals = active.every((p) => !p.answer) ? (m.idleFinals || 0) + 1 : 0
+      if (m.idleFinals >= 3) {
+        m.phase = 'cancelled'
+        return
+      }
+      // Sudden death: only a single correct answer ends the duel.
+      if (Boolean(one.earned) !== Boolean(crowd[0].earned)) {
+        const loser = one.earned ? crowd[0] : one
+        loser.out = m.round
+        if (loser === one) m.featured = crowd[0].id
+      }
+    } else {
+      if (!one.earned) {
+        one.out = m.round
+        const promoted = crowd.shift()
+        m.featured = promoted.id
+        promoted.used = []
+      }
+      const count = Math.min(crowd.length - 1, Math.ceil((m.cutRate ?? CUT) * crowd.length))
+      for (let i = 0; i < count; i++) crowd.pop().out = m.round
     }
-    const count = Math.min(crowd.length, Math.ceil(CUT * crowd.length))
-    for (let i = 0; i < count; i++) crowd.pop().out = m.round
   }
-  const done = m.scheduled ? active.filter((p) => !p.out).length === 1 : m.round === GROUP_ROUNDS
+  const done = m.scheduled
+    ? active.filter((p) => !p.out).length === 1
+    : m.round === (m.options?.rounds ?? GROUP_ROUNDS)
   m.phase = done ? 'finished' : 'reveal'
   m.deadline = now + 5000
 }
@@ -180,6 +211,9 @@ export function view(m, id, now) {
     phase: m.phase,
     round: m.round,
     scheduled: m.scheduled,
+    kind: m.kind,
+    options: m.options,
+    cutRate: m.cutRate,
     featured: m.featured,
     host: m.players[0]?.id === id,
     remaining: Math.max(0, m.deadline - now),
@@ -202,7 +236,7 @@ export function view(m, id, now) {
       earned: p.earned,
     },
     question:
-      q && (!p.out || reveal)
+      q && (!p.out || reveal || m.scheduled)
         ? { id: q.id, prompt: q.prompt, choices: q.choices, correct: reveal ? q.correctIndex : undefined }
         : undefined,
   }

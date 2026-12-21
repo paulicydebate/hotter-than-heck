@@ -2,11 +2,12 @@ import { Book, Crest, Wardrobe } from './ui/Regalia'
 import { Online } from './ui/Online'
 import { Gates } from './ui/Gates'
 import { Descent } from './ui/Descent'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { playSound, unlockAudio } from './lib/audio'
 import { setBgmLevel, setBgmMuted, startBgm } from './lib/bgm'
 import { BADGES, badgeById } from './lib/badges'
-import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
+import {childCategories,getCategory} from './lib/catalog'
+import {guest,request} from './lib/api'
 import { SOLO_EDGES } from './lib/edges'
 import { descentLevel } from './lib/heck'
 import { formatStandingMove, standingForElo } from './lib/standing'
@@ -19,27 +20,9 @@ import {
   rankForElo,
 } from './lib/scoring'
 import { formatPoints, formatResponseTime, maxPointsForTier } from './lib/score'
-import {
-  buildCategoryDaily,
-  buildDailyLadder,
-  buildEndlessLadder,
-  categorySwapReserve,
-  dailySwapReserve,
-} from './lib/select'
 import { buildShareText, copyText, correctCount } from './lib/share'
 import { loadProfile, saveProfile } from './lib/storage'
 import type { BadgeId, Profile, RunState } from './lib/types'
-import {
-  advanceAfterReveal,
-  createRun,
-  currentQuestion,
-  revealLocked,
-  selectChoice,
-  tickRun,
-  applyCornerCutter,
-  applyDouble,
-  applySwap,
-} from './game/engine'
 import { CavernScene, type ImpMood } from './ui/CavernScene'
 import { CornerCutterIcon, DoubleDipIcon, SwapIcon } from './ui/pixel/EdgeIcons'
 
@@ -49,22 +32,15 @@ const LETTERS = ['A', 'B', 'C', 'D']
 
 export default function App() {
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
-  const [view, setView] = useState<View>(() => (loadProfile().activeRun ? 'play' : 'home'))
-  const [run, setRun] = useState<RunState | null>(() => loadProfile().activeRun)
-  const [reserve, setReserve] = useState(() => {
-    const active = loadProfile().activeRun
-    if (!active) return []
-    if (active.mode === 'daily') return dailySwapReserve(active.dateKey, active.questions)
-    if (active.mode === 'category' && active.categoryId) {
-      return categorySwapReserve(active.categoryId, active.dateKey, active.questions)
-    }
-    return QUESTION_BANK.questions.filter((question) => !active.questions.some((item) => item.id === question.id))
-  })
+  const [view, setView] = useState<View>(() => (loadProfile().activeRun?.session ? 'play' : 'home'))
+  const [run, setRun] = useState<RunState | null>(() => loadProfile().activeRun?.session ? loadProfile().activeRun : null)
+  const pending=useRef(false)
+  const [issue,setIssue]=useState('')
   const [toasts, setToasts] = useState<BadgeId[]>([])
   const [copied, setCopied] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [categoryFocus, setCategoryFocus] = useState<string | null>(null)
-  const lockTimer = useRef<number | null>(null)
+
   const committed = useRef(false)
 
   const dateKey = utcDateKey(new Date(now))
@@ -83,24 +59,40 @@ export default function App() {
     return () => window.clearInterval(id)
   }, [])
 
-  useEffect(() => {
-    if (run?.phase !== 'answering') return
-    const id = window.setInterval(() => {
-      setRun((current) => (current ? tickRun(current) : current))
-    }, 100)
-    return () => window.clearInterval(id)
-  }, [run?.phase, run?.index])
+  async function send(move:string, values:object={}){
+    if(pending.current)return
+    pending.current=true
+    setIssue('')
+    try{
+      const key=await guest()
+      const updated=await request<RunState>('solo',{move,session:run?.session,index:run?.index,question:run?.questions[run.index]?.id,...values},key)
+      if(move==='start'){
+        committed.current=false
+        setRunEloBefore(profile.stats.elo)
+        setView('play')
+      }
+      if(move==='choice'){
+        playSound('lock',profile.muted)
+        setRun(current=>current?{...current,phase:'locked',selectedIndex:Number((values as {choice:number}).choice)}:current)
+        await new Promise(resolve=>setTimeout(resolve,450))
+      }
+      if(updated.phase==='ended')settleRun(updated)
+      else setRun({...updated,questionStartedAt:Date.now()-updated.questionDurationMs+updated.remainingMs})
+    }catch(e){setIssue(e instanceof Error?e.message:'Connection lost')}
+    finally{pending.current=false}
+  }
 
-  useEffect(() => {
-    if (!run || run.phase !== 'locked') return
-    playSound('lock', profile.muted)
-    lockTimer.current = window.setTimeout(() => {
-      setRun((current) => (current ? revealLocked(current) : current))
-    }, 650)
-    return () => {
-      if (lockTimer.current) window.clearTimeout(lockTimer.current)
-    }
-  }, [run, profile.muted])
+  const countdown=useEffectEvent(()=>{
+    if(!run||pending.current||issue||run.phase!=='answering')return
+    const ms=Math.max(0,run.questionStartedAt+run.questionDurationMs-Date.now())
+    if(!ms)void send('sync')
+    else setRun({...run,remainingMs:ms})
+  })
+  useEffect(()=>{
+    if(run?.phase!=='answering')return
+    const timer=setInterval(countdown,100)
+    return ()=>clearInterval(timer)
+  },[run?.phase])
 
   useEffect(() => {
     if (!run || run.phase !== 'reveal') return
@@ -139,69 +131,21 @@ export default function App() {
       setView('summary')
       return
     }
-    const questions = buildDailyLadder(dateKey)
-    const created = createRun({
-      mode: 'daily',
-      title: 'Daily Descent',
-      dateKey,
-      questions,
-      reserve: dailySwapReserve(dateKey, questions),
-    })
-    committed.current = false
-    setRunEloBefore(profile.stats.elo)
-    setReserve(created.reserve)
-    setRun(created.run)
-    setView('play')
+    void send('start',{mode:'daily'})
   }
-
-  function startEndless() {
+  function startEndless(){
     void unlockAudio()
-    const built = buildEndlessLadder()
-    const created = createRun({
-      mode: 'endless',
-      title: 'Sudden Death Endless',
-      dateKey,
-      questions: built.questions,
-      reserve: built.reserve,
-    })
-    committed.current = false
-    setRunEloBefore(profile.stats.elo)
-    setReserve(created.reserve)
-    setRun(created.run)
-    setView('play')
+    void send('start',{mode:'endless'})
   }
-
-  function startCategory(categoryId: string) {
+  function startCategory(categoryId:string){
     void unlockAudio()
-    const existing = profile.categoryResults[dateKey]?.[categoryId]
-    if (existing) {
-      const parentId = getCategory(categoryId)?.parentId ?? categoryId
-      setCategoryFocus(parentId)
-      setView('categories')
-      return
-    }
-    const category = getCategory(categoryId)
-    const questions = buildCategoryDaily(categoryId, dateKey)
-    if (questions.length === 0) return
-    const created = createRun({
-      mode: 'category',
-      title: category?.name ?? 'Category Daily',
-      dateKey,
-      categoryId,
-      questions,
-      reserve: categorySwapReserve(categoryId, dateKey, questions),
-    })
-    committed.current = false
-    setRunEloBefore(profile.stats.elo)
-    setReserve(created.reserve)
-    setRun(created.run)
-    setView('play')
+    if(profile.categoryResults[dateKey]?.[categoryId])return
+    void send('start',{mode:'category',categoryId})
   }
-
-  function handleChoice(index: number) {
-    if (!run) return
-    playSound('select', profile.muted)
-    setRun(selectChoice(run, index))
+  function handleChoice(choice:number){
+    if(run?.phase!=='answering')return
+    playSound('select',profile.muted)
+    void send('choice',{choice})
   }
 
   function settleRun(ended: RunState) {
@@ -224,13 +168,12 @@ export default function App() {
   function handleContinue() {
     if (!run || run.phase !== 'reveal') return
     playSound('clank', profile.muted)
-    const next = advanceAfterReveal(run)
-    if (next.phase === 'ended') settleRun(next)
-    else setRun(next)
+    void send('next')
   }
 
-  function quitRun() {
-    if (!run) return
+  function quitRun(){
+    if(!run||pending.current)return
+    setIssue('')
     if (run.answers.length === 0 && run.phase === 'answering') {
       setRun(null)
       setView('home')
@@ -294,6 +237,7 @@ export default function App() {
 
   return (
     <div className="app-shell" data-skin={profile.skin}>
+      {issue && <button role="alert" className="ghost-btn" onClick={()=>run?void send('sync'):setIssue('')}>{issue} · {run?"Retry":"Dismiss"}</button>}
       <div className={`app-content ${playing ? 'playing' : ''}`}>
         {!playing && (
           <header className={view === 'home' ? 'topbar gate-tools' : 'topbar'}>
@@ -366,20 +310,9 @@ export default function App() {
             onQuit={quitRun}
             onChoice={handleChoice}
             onContinue={handleContinue}
-            onCorner={() => {
-              playSound('slash', profile.muted)
-              setRun(applyCornerCutter(run))
-            }}
-            onDouble={() => {
-              playSound('edge', profile.muted)
-              setRun(applyDouble(run))
-            }}
-            onSwap={() => {
-              playSound('edge', profile.muted)
-              const swapped = applySwap(run, reserve)
-              setReserve(swapped.reserve)
-              setRun(swapped.run)
-            }}
+            onCorner={()=>{playSound('slash',profile.muted);void send('corner')}}
+            onDouble={()=>{playSound('edge',profile.muted);void send('double')}}
+            onSwap={()=>{playSound('edge',profile.muted);void send('swap')}}
           />
         )}
 
@@ -515,7 +448,7 @@ function GameView(props: {
   onDouble: () => void
   onSwap: () => void
 }) {
-  const question = currentQuestion(props.run)
+  const question = props.run.questions[props.run.index]
   const total = props.run.questions.length
   const level = descentLevel(props.run.mode, props.run.index, total)
   const [descending, setDescending] = useState(false)
@@ -756,7 +689,7 @@ function CategoriesView(props: {
       </div>
       <div className="category-grid">
         {visible.map((category) => {
-          const pool = questionsForCategory(category.id)
+
           const done = props.profile.categoryResults[props.dateKey]?.[category.id]
           const mastery = props.profile.mastery[category.id]
           const childMastery = childCategories(category.id).reduce(
@@ -774,7 +707,7 @@ function CategoriesView(props: {
           return (
             <div className="category-card" key={category.id}>
               <div className="kicker">
-                <span className="pill">{pool.length} questions</span>
+                <span className="pill">{category.count} questions</span>
                 {done && <span className="pill">Done today · {done.correctCount}/{done.total}</span>}
               </div>
               <Book id={category.parentId ?? category.id}/>

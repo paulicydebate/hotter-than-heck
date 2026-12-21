@@ -37,6 +37,7 @@ export { ONE_VS_X_EDGES, SOLO_EDGES, cornerCutterEliminations } from '../lib/edg
 export const MULTIPLAYER_V2 = {
   headToHead: {
     title: 'Group Head-to-Head',
+    ranked: false,
     sharedQuestions: true,
     winner: 'highest-total-score',
     bots: false,
@@ -46,6 +47,8 @@ export const MULTIPLAYER_V2 = {
     title: '1 vs 99 Live',
     shortTitle: '1 vs X',
     players: 100,
+    minimumPlayers: 10,
+    final: "sudden-death",
     featuredPlayers: 1,
     opponents: 99,
     initialSelection: 'random',

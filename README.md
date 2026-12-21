@@ -6,10 +6,11 @@ A 32-bit dark-fantasy Daily Descent for the browser. Drop through 12 boss arenas
 
 ```bash
 npm install
-npm run dev
+npm run build
+npx --yes wrangler@4.176.0 dev --local
 ```
 
-Then open the local URL Vite prints.
+Then open the local URL Wrangler prints.
 
 ## Modes in v1
 
@@ -30,7 +31,7 @@ points     = correct ? base + speedBonus : 0
 
 ## Arena and game rules
 
-**For the multiplayer build follow [Arena staging](ARENA.md).** The static Pages workflow alone cannot host the API. Group Head-to-Head uses shared questions and highest total score. 1 vs 99 Live runs only at scheduled times. See [Game modes](GAME_MODES.md) for Edge rules, implementation status and open decisions.
+**For all modes on the guest branch follow [Arena staging](ARENA.md).** The static Pages workflow alone cannot host the API. Ranked Duel is separate from customizable unranked rooms. 1 vs 99 Live runs only at scheduled times. See [Game modes](GAME_MODES.md) for Edge rules, implementation status and open decisions.
 
 Saved progress still lives under the existing `99percent-v1` localStorage key.
 

@@ -1,4 +1,4 @@
-import rawBank from '../data/question-bank.json'
+import rawBank from '../data/question-bank.json' with { type: 'json' }
 import type { Category, Question, QuestionBank } from './types'
 
 export const QUESTION_BANK = rawBank as QuestionBank
@@ -35,3 +35,4 @@ export function questionsForCategory(categoryId: string): Question[] {
 export function categoryLabel(question: Question): string {
   return question.categoryPath[question.categoryPath.length - 1] ?? question.categoryPath[0] ?? 'Trivia'
 }
+

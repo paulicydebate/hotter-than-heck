@@ -711,3 +711,6 @@ button:focus-visible { outline: 3px solid #aaf5ff; outline-offset: 2px; }
 .wardrobe [aria-pressed=true] { color:#fff6cb; border-color:var(--gold); background:#672329; }
 .room-entry .secondary-btn { flex:none; white-space:nowrap; }
 .room-entry .name-input { flex:1; }
+.online label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; }
+.online select { max-width:68%; background:#1b1124; color:var(--cream); padding:8px; border:1px solid var(--brass); font:18px VT323,monospace; }
+.online input[type=checkbox] { width:22px; height:22px; accent-color:var(--ember); }

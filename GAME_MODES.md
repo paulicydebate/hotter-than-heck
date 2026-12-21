@@ -1,6 +1,6 @@
 # Hotter Than Heck game modes
 
-The browser runs solo games. Arena needs the [Worker and Durable Object](ARENA.md). These multiplayer defaults are for staging and playtesting. No bot seats.
+All modes use the Worker. Guests receive an anonymous browser key when starting play or opening Arena. Back up the key privately to reuse the identity elsewhere. Arena needs the [Worker and Durable Object](ARENA.md). These multiplayer defaults are for staging and playtesting. No bot seats.
 
 ## Question design
 
@@ -22,20 +22,22 @@ Each solo Edge is available once per run.
 - **Double Dip** arms a second attempt for this question. A first wrong choice becomes unavailable. The clock continues. An armed timeout gives up to eight seconds for the second attempt.
 - **Swap Question** replaces the current question and resets the clock. The reserve prefers the same tier, then any unused question. An empty reserve leaves the Edge unused.
 
-## Group Head-to-Head
+## Custom group matches
 
-All members of the group answer the same questions. Highest total score wins. A two-player game is one possible group size. The existing design carries the solo Edges into this mode.
+The host chooses private code or public listing, category or subcategory, difficulty range, 5/10/12/20 rounds, 10/15/25/40 seconds, and whether Edges are enabled. Require enough questions to avoid repeats and reserve a replacement if Edges are on. Swaps change the user's prompt while retaining the shared tier value and clock. Highest total wins. Lower total response time breaks ties. Exact ties share victory. These rooms cannot change ratings.
 
-The host shares a room code and starts with 2–100 players. The lobby expires after 30 minutes. Twelve rounds share one question per tier. Each Edge is available once. Swap replaces only the user's question at the same difficulty and keeps the common deadline. Double Dip allows a second submitted choice within the shared clock. Total response time breaks score ties. Equal scores and time share victory.
+## Ranked Duel
+
+Server matchmaking pairs the next two entrants automatically. Twelve questions, 25 seconds per round, increasing difficulty, and the solo Edges. The host cannot choose rules or opponents.
 
 ## Scheduled 1 vs 99 Live (1 v X)
 
-One featured player faces 99 real opponents. That makes 100 seats total. Matches run only at scheduled times.
+A 15-minute queue admits 10–100 real players. No fillers. Below 10 the event cancels. Defaults in wrangler.jsonc are Tuesday, Thursday and Saturday at 20:00 UTC. SHOW_DAYS_UTC uses Sunday 0 through Saturday 6. SHOW_HOUR_UTC sets the hour. SHOW_CUT_PERCENT defaults to 15 and is locked when the lobby opens.
 
-1. Open a scheduled queue. Choose one entrant at random to face the other 99.
-2. Score the question. If the featured player answers incorrectly, eliminate them and promote the top-performing crowd member. A correct answer keeps the featured player in place.
-3. Eliminate the lowest-scoring portion of the crowd every round. After promotion, cut 15% of the remaining crowd, rounded up. Promotion protects a final challenger when the featured player misses.
-4. Continue until only one person remains. A promoted player can win.
+1. Pick one entrant at random. Only this player has show Edges.
+2. A miss or timeout eliminates the featured player and promotes the highest cumulative crowd scorer, with three fresh Edges. Lower total response time breaks score ties, then player ID.
+3. Cut the lowest-scoring fraction of the remaining crowd, rounding up and preserving two finalists. Eliminated players can watch.
+4. The final two play without Edges until exactly one answers correctly. Three consecutive rounds with no submissions cancel an abandoned duel.
 
 The three Edges are fixed.
 
@@ -47,11 +49,11 @@ The three Edges are fixed.
 
 Example with submissions B, D, D, A and D in that order. Quick Draw takes B. Crowd Call takes D. Neither consults the correct answer or player rank. The 99 Percenter Elo rank remains separate from Edges.
 
-Staging runs at 20:00 UTC each day with a 15-minute queue. A short lobby cancels without a rating change. Incorrect or missing answers score zero. Rank players by cumulative points, then lower cumulative response time, then player ID for deterministic promotion. Only the featured player has show Edges. Each is usable once per account per match. Copy Edges lock immediately and resolve at the deadline. Crowd Call breaks ties by earliest submission among the tied choices. No submissions means no answer. A copied answer uses the later of Edge activation and the first submission of the copied choice.
+Copy Edges lock immediately and resolve at the deadline. Crowd Call breaks ties by earliest submission among the tied choices. No submissions means no answer.
 
-## Ratings and progress
+## Ratings
 
-Solo ratings remain local and compare with a modeled 10,000-player distribution. Online accounts have separate Elo beginning at 1,000. Each completed match compares each player against every other player using a 400-point logistic scale and K=32 averaged over opponents, rounded per player. Later elimination ranks higher. Points and then response time break same-round ties. The board shows up to 20 players who have finished matches. Manual solo backups cannot change competitive Elo.
+Arena shows the arithmetic mean of three ratings. Each begins at 1,000. Keep previous competitive Elo as Ranked Duel Elo on upgrade. The show and solo ratings start fresh. Solo counts each distinct question at most once per UTC day. Ranked and Show use their own match Elo with K=32 averaged across opponents. Existing device career statistics and badges are separate from the server leaderboard.
 
 Category dailies draw one question from each of five ascending difficulty bands. A band cycles through its shuffled deck before repeating. The deck is deterministic for a given category and bank. UTC midnight advances all decks by one.
 
