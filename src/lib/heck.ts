@@ -5,18 +5,18 @@ export type HellLevel = {
 }
 
 export const HELL_LEVELS: HellLevel[] = [
-  { level: 1, name: 'The Waiting Room', shortName: 'WAITING ROOM' },
-  { level: 2, name: 'Lukewarm Limbo', shortName: 'LUKEWARM LIMBO' },
-  { level: 3, name: 'The Paperwork Pit', shortName: 'PAPERWORK PIT' },
-  { level: 4, name: 'Ashwood Hollow', shortName: 'ASHWOOD HOLLOW' },
-  { level: 5, name: 'Cinder Mines', shortName: 'CINDER MINES' },
-  { level: 6, name: 'Ember Caverns', shortName: 'EMBER CAVERNS' },
-  { level: 7, name: 'The Sulfur Sauna', shortName: 'SULFUR SAUNA' },
-  { level: 8, name: 'Brimstone Falls', shortName: 'BRIMSTONE FALLS' },
-  { level: 9, name: 'The Boiler Room', shortName: 'BOILER ROOM' },
-  { level: 10, name: 'Obsidian Spire', shortName: 'OBSIDIAN SPIRE' },
-  { level: 11, name: 'The Molten Foundry', shortName: 'MOLTEN FOUNDRY' },
-  { level: 12, name: 'The 999° Core', shortName: '999° CORE' },
+  { level: 1, name: 'The Ashen Threshold', shortName: 'ASHEN THRESHOLD' },
+  { level: 2, name: 'Bridge of the Fallen', shortName: 'BRIDGE OF THE FALLEN' },
+  { level: 3, name: 'Catacombs of the First Flame', shortName: 'FIRST FLAME CRYPT' },
+  { level: 4, name: 'The Weeping Belltower', shortName: 'WEEPING BELLTOWER' },
+  { level: 5, name: 'Caldera of the Iron Titan', shortName: 'IRON TITAN CALDERA' },
+  { level: 6, name: 'The Crimson Basilica', shortName: 'CRIMSON BASILICA' },
+  { level: 7, name: 'Mire of Cinder & Plague', shortName: 'CINDER MIRE' },
+  { level: 8, name: 'The Sundered Colosseum', shortName: 'SUNDERED COLOSSEUM' },
+  { level: 9, name: 'Forge of the Chained Colossus', shortName: 'CHAINED COLOSSUS' },
+  { level: 10, name: 'Spire of the Eclipsed Sun', shortName: 'ECLIPSED SUN' },
+  { level: 11, name: 'Throne of the Ashen Lord', shortName: 'ASHEN LORD THRONE' },
+  { level: 12, name: 'Heart of the 999° Abyss', shortName: '999° ABYSS' },
 ]
 
 export function clampLevel(level: number): number {
@@ -38,9 +38,9 @@ export function hellLevelFor(level: number): HellLevel {
   return HELL_LEVELS[clampLevel(level) - 1]
 }
 
-const LEVEL_TEMPS = [120, 220, 310, 400, 490, 666, 720, 780, 840, 900, 950, 999]
+const LEVEL_TEMPS = [150, 260, 360, 450, 540, 666, 730, 790, 850, 910, 960, 999]
 
-/** Named descent temperatures from The Waiting Room through The 999° Core. */
+/** Named descent temperatures from The Ashen Threshold through the 999° Abyss. */
 export function temperatureForLevel(level: number): number {
   return LEVEL_TEMPS[clampLevel(level) - 1]
 }

@@ -1,4 +1,5 @@
 let context: AudioContext | null = null
+let unlocked = false
 
 export type SoundKind =
   | 'select'
@@ -11,8 +12,12 @@ export type SoundKind =
   | 'win'
   | 'tick'
 
+export function getAudioContext(): AudioContext | null {
+  return getContext()
+}
+
 function getContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null
+  if (typeof window === 'undefined' || !unlocked) return null
   if (!context) {
     const Ctor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return null
@@ -47,6 +52,7 @@ function blip(
 }
 
 export async function unlockAudio(): Promise<void> {
+  unlocked = true
   const ctx = getContext()
   if (ctx && ctx.state === 'suspended') await ctx.resume()
 }

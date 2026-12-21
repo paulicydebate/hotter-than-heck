@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playSound, unlockAudio } from './lib/audio'
+import { setBgmLevel, setBgmMuted, startBgm } from './lib/bgm'
 import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
 import { ONE_VS_X_EDGES, SOLO_EDGES } from './lib/edges'
@@ -11,7 +12,7 @@ import {
   accuracyPercent,
   ladderPercentile,
   nextRank,
-  rankForXp,
+  rankForElo,
 } from './lib/scoring'
 import { formatPoints, formatResponseTime, maxPointsForTier } from './lib/score'
 import {
@@ -64,8 +65,8 @@ export default function App() {
 
   const dateKey = utcDateKey(new Date(now))
   const dailyDone = Boolean(profile.dailyResults[dateKey])
-  const rank = rankForXp(profile.stats.xp)
-  const upcoming = nextRank(profile.stats.xp)
+  const rank = rankForElo(profile.stats.elo)
+  const upcoming = nextRank(profile.stats.elo)
   const standing = standingForElo(profile.stats.elo)
   const [runEloBefore, setRunEloBefore] = useState(() => loadProfile().stats.elo)
 
@@ -262,7 +263,30 @@ export default function App() {
   const playing = view === 'play' && run && run.phase !== 'ended'
   const sceneLevel = playing && run
     ? descentLevel(run.mode, run.index, run.questions.length)
-    : 1
+    : view === 'summary'
+      ? 12
+      : 1
+
+  useEffect(() => {
+    setBgmLevel(sceneLevel)
+  }, [sceneLevel])
+
+  useEffect(() => {
+    void setBgmMuted(profile.bgmMuted)
+  }, [profile.bgmMuted])
+
+  useEffect(() => {
+    const arm = () => {
+      void unlockAudio()
+      if (!profile.bgmMuted) startBgm()
+    }
+    window.addEventListener('pointerdown', arm, { once: true })
+    window.addEventListener('keydown', arm, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', arm)
+      window.removeEventListener('keydown', arm)
+    }
+  }, [profile.bgmMuted])
 
   return (
     <div className="app-shell">
@@ -270,13 +294,22 @@ export default function App() {
         {!playing && (
           <header className="topbar">
             <div className="brand-logo">HOTTER <span>THAN</span> HECK</div>
-            <button
-              className="icon-btn"
-              aria-label={profile.muted ? 'Unmute sounds' : 'Mute sounds'}
-              onClick={() => persistProfile({ ...profile, muted: !profile.muted })}
-            >
-              {profile.muted ? 'OFF' : 'SFX'}
-            </button>
+            <div className="audio-toggles">
+              <button
+                className={`icon-btn ${profile.bgmMuted ? 'off' : ''}`}
+                aria-label={profile.bgmMuted ? 'Unmute music' : 'Mute music'}
+                onClick={() => persistProfile({ ...profile, bgmMuted: !profile.bgmMuted })}
+              >
+                {profile.bgmMuted ? 'OFF' : 'BGM'}
+              </button>
+              <button
+                className={`icon-btn ${profile.muted ? 'off' : ''}`}
+                aria-label={profile.muted ? 'Unmute sounds' : 'Mute sounds'}
+                onClick={() => persistProfile({ ...profile, muted: !profile.muted })}
+              >
+                {profile.muted ? 'OFF' : 'SFX'}
+              </button>
+            </div>
           </header>
         )}
 
@@ -314,7 +347,7 @@ export default function App() {
             rankName={rank.name}
             standingLabel={standing.label}
             nextRankName={upcoming?.name ?? null}
-            nextRankXp={upcoming?.minXp ?? null}
+            nextRankElo={upcoming?.minElo ?? null}
             onName={(displayName) => persistProfile({ ...profile, displayName })}
           />
         )}
@@ -323,7 +356,9 @@ export default function App() {
           <GameView
             run={run}
             muted={profile.muted}
+            bgmMuted={profile.bgmMuted}
             onMute={() => persistProfile({ ...profile, muted: !profile.muted })}
+            onBgm={() => persistProfile({ ...profile, bgmMuted: !profile.bgmMuted })}
             onQuit={quitRun}
             onChoice={handleChoice}
             onContinue={handleContinue}
@@ -461,7 +496,9 @@ function impMood(run: RunState, descending: boolean): ImpMood {
 function GameView(props: {
   run: RunState
   muted: boolean
+  bgmMuted: boolean
   onMute: () => void
+  onBgm: () => void
   onQuit: () => void
   onChoice: (index: number) => void
   onContinue: () => void
@@ -489,7 +526,10 @@ function GameView(props: {
     <div>
       <div className="play-top">
         <button className="ghost-btn" onClick={props.onQuit}>LEAVE</button>
-        <button className="icon-btn" onClick={props.onMute} aria-label="Toggle sound">{props.muted ? 'OFF' : 'SFX'}</button>
+        <div className="audio-toggles">
+          <button className={`icon-btn ${props.bgmMuted ? 'off' : ''}`} onClick={props.onBgm} aria-label="Toggle music">{props.bgmMuted ? 'OFF' : 'BGM'}</button>
+          <button className={`icon-btn ${props.muted ? 'off' : ''}`} onClick={props.onMute} aria-label="Toggle sound">{props.muted ? 'OFF' : 'SFX'}</button>
+        </div>
         <div className="brand-logo">HOTTER <span>THAN</span> HECK</div>
       </div>
       <CavernScene
@@ -763,7 +803,7 @@ function ProfileView(props: {
   rankName: string
   standingLabel: string
   nextRankName: string | null
-  nextRankXp: number | null
+  nextRankElo: number | null
   onName: (name: string) => void
 }) {
   return (
@@ -790,9 +830,9 @@ function ProfileView(props: {
         <div className="stat-card"><span>Elo preview</span><strong>{props.profile.stats.elo}</strong></div>
       </div>
       <p className="standing-note">Global standings use a 10,000-player benchmark curve until live multiplayer launches.</p>
-      {props.nextRankName && props.nextRankXp !== null && (
+      {props.nextRankName && props.nextRankElo !== null && (
         <p className="muted" style={{ margin: '12px 0' }}>
-          {props.nextRankXp - props.profile.stats.xp} XP to {props.nextRankName}
+          {props.nextRankElo - props.profile.stats.elo} Elo to {props.nextRankName}
         </p>
       )}
       <h2 style={{ margin: '18px 0 10px', fontFamily: '"Press Start 2P", monospace', fontSize: 12 }}>BADGES</h2>

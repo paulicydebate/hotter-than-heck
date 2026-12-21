@@ -1,6 +1,6 @@
 # Hotter Than Heck
 
-A 16-bit Daily Descent for the browser. Drop through 12 levels of trivia heat, use three Edges, and share a spoiler-free result. Rank cards show your Bronze–Top 1% tier plus a 10,000-player Elo standing such as `Top 18% · #1,840`.
+A 32-bit dark-fantasy Daily Descent for the browser. Drop through 12 boss arenas, use three Edges, and share a spoiler-free result. Rank cards show Elo tiers from Bronze through 99 Percenter plus a 10,000-player standing such as `Top 18% · #1,840`. Toggle `BGM` for a procedural boss soundtrack.
 
 ## Play
 
@@ -13,7 +13,7 @@ Then open the local URL Vite prints.
 
 ## Modes in v1
 
-- **Daily Descent**: 12 questions, same set for everyone, resets at midnight UTC. A miss scores 0 and the descent continues. Each level has its own named hell scene, from The Waiting Room down to The 999° Core.
+- **Daily Descent**: 12 questions, same set for everyone, resets at midnight UTC. A miss scores 0 and the descent continues. Each level has its own named boss arena, from The Ashen Threshold down to the Heart of the 999° Abyss.
 - **Sudden Death Endless**: practice mode that ends on the first miss.
 - **Category dailies**: nested categories, 5 escalating questions per day. Misses score 0 and the set continues.
 - **Edges**: Corner Cutter, Double Dip, and Swap Question, once per run. Corner Cutter cuts the opposite diagonal on the 2×2 answer grid.

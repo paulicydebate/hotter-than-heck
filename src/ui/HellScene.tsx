@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatTemperature, hellLevelFor } from '../lib/heck'
 import { SCENE_H, SCENE_W } from './hell/pixel'
 import { drawHellBackdrop, drawHellElevator, type ImpMood } from './hell/scenes'
@@ -21,7 +21,7 @@ type Transition = {
   active: boolean
 }
 
-const TRANSITION_MS = 860
+const TRANSITION_MS = 980
 
 export function HellScene({
   level,
@@ -36,6 +36,7 @@ export function HellScene({
   const moodRef = useRef(mood)
   const compactRef = useRef(compact)
   const transitionRef = useRef<Transition>({ from: level, to: level, start: 0, active: false })
+  const [banner, setBanner] = useState(false)
   const info = hellLevelFor(level)
 
   useEffect(() => {
@@ -53,6 +54,9 @@ export function HellScene({
       start: performance.now(),
       active: true,
     }
+    setBanner(true)
+    const id = window.setTimeout(() => setBanner(false), 1600)
+    return () => window.clearTimeout(id)
   }, [level])
 
   useEffect(() => {
@@ -73,8 +77,7 @@ export function HellScene({
 
     const frame = (now: number) => {
       if (!running) return
-      const height = SCENE_H
-      if (canvas.height !== height) resize()
+      if (canvas.height !== SCENE_H) resize()
       ctx.imageSmoothingEnabled = false
 
       const transition = transitionRef.current
@@ -85,61 +88,51 @@ export function HellScene({
       }
 
       const drop = transition.active
-        ? Math.round(Math.sin(progress * Math.PI) * 18)
+        ? Math.round(Math.sin(progress * Math.PI) * 28)
         : 0
       const drawMood = transition.active ? 'descend' : moodRef.current
       const t = now / 1000
+      const drawLevel = transition.active ? transition.to : levelRef.current
 
-      ctx.clearRect(0, 0, SCENE_W, height)
+      ctx.clearRect(0, 0, SCENE_W, SCENE_H)
+
+      const sceneBase = {
+        t,
+        w: SCENE_W,
+        h: SCENE_H,
+        drop: 0,
+        reducedMotion,
+      }
 
       if (transition.active && progress < 1) {
-        const shift = Math.round(progress * height)
+        const shift = Math.round(progress * SCENE_H)
         ctx.save()
         ctx.beginPath()
-        ctx.rect(0, 0, SCENE_W, height)
+        ctx.rect(0, 0, SCENE_W, SCENE_H)
         ctx.clip()
         ctx.translate(0, -shift)
-        drawHellBackdrop(ctx, transition.from, {
-          t,
-          w: SCENE_W,
-          h: height,
-          mood: 'descend',
-          drop: 0,
-          reducedMotion,
-        })
+        drawHellBackdrop(ctx, transition.from, { ...sceneBase, level: transition.from, mood: 'descend' })
         ctx.restore()
         ctx.save()
         ctx.beginPath()
-        ctx.rect(0, 0, SCENE_W, height)
+        ctx.rect(0, 0, SCENE_W, SCENE_H)
         ctx.clip()
-        ctx.translate(0, height - shift)
-        drawHellBackdrop(ctx, transition.to, {
-          t,
-          w: SCENE_W,
-          h: height,
-          mood: drawMood,
-          drop: 0,
-          reducedMotion,
-        })
+        ctx.translate(0, SCENE_H - shift)
+        drawHellBackdrop(ctx, transition.to, { ...sceneBase, level: transition.to, mood: drawMood })
         ctx.restore()
       } else {
         drawHellBackdrop(ctx, levelRef.current, {
-          t,
-          w: SCENE_W,
-          h: height,
+          ...sceneBase,
+          level: levelRef.current,
           mood: moodRef.current,
-          drop: 0,
-          reducedMotion,
         })
       }
 
       drawHellElevator(ctx, {
-        t,
-        w: SCENE_W,
-        h: height,
+        ...sceneBase,
+        level: drawLevel,
         mood: drawMood,
         drop,
-        reducedMotion,
       })
 
       raf = window.requestAnimationFrame(frame)
@@ -167,7 +160,12 @@ export function HellScene({
           {typeof maxPoints === 'number' && <div className="hud-chip max-chip">MAX {maxPoints.toLocaleString()}</div>}
         </div>
       )}
-      <div className="zone-label">LVL {level} · {info.name}</div>
+      <div className="zone-label">LVL {level} · {info.shortName}</div>
+      {banner && (
+        <div className="area-banner">
+          <span>{info.name}</span>
+        </div>
+      )}
     </div>
   )
 }

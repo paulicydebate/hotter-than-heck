@@ -20,7 +20,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'final-boss', name: 'Magma Core', description: 'Reach the 12th level of a Daily Descent.', icon: 'C' },
   { id: 'category-perfect', name: 'Perfect Five', description: 'Go 5/5 on a category daily.', icon: '★' },
   { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Sudden Death Endless.', icon: '∞' },
-  { id: 'the-one', name: 'The One', description: 'Reach the Top 1% rank tier.', icon: '1%' },
+  { id: 'the-one', name: 'The One', description: 'Reach the 99 Percenter rank tier.', icon: '99' },
   { id: 'all-edges', name: 'Full Kit', description: 'Use all three Edges in a single run.', icon: '3×' },
   { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Descents.', icon: '7' },
 ]
@@ -40,7 +40,7 @@ export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {
   grant('streak-3', profile.stats.dailyStreak >= 3 || profile.stats.bestStreak >= 3)
   grant('niche-specialist', profile.stats.uniqueCategoriesCompleted.length >= 5)
   grant('practice-50', profile.stats.endlessAnswered >= 50)
-  grant('the-one', profile.stats.xp >= 55000)
+  grant('the-one', profile.stats.elo >= 1650)
   grant('daily-devotee', profile.stats.dailyRunsCompleted >= 7)
   grant('halfway', profile.stats.highestRung >= 6)
 

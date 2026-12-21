@@ -126,6 +126,7 @@ export type Profile = {
   version: 1
   displayName: string
   muted: boolean
+  bgmMuted: boolean
   stats: {
     dailyStreak: number
     bestStreak: number
@@ -150,5 +151,5 @@ export type Profile = {
 export type RankTier = {
   id: string
   name: string
-  minXp: number
+  minElo: number
 }

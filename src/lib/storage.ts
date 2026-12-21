@@ -8,6 +8,7 @@ export function emptyProfile(): Profile {
     version: 1,
     displayName: '',
     muted: false,
+    bgmMuted: false,
     stats: {
       dailyStreak: 0,
       bestStreak: 0,
@@ -88,6 +89,8 @@ export function loadProfile(): Profile {
     return {
       ...emptyProfile(),
       ...parsed,
+      muted: Boolean(parsed.muted),
+      bgmMuted: Boolean(parsed.bgmMuted),
       stats: { ...emptyProfile().stats, ...parsed.stats },
       badges: (parsed.badges ?? []).map(migrateBadge).filter((id): id is BadgeId => Boolean(id)),
       dailyResults: Object.fromEntries(
