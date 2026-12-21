@@ -147,6 +147,48 @@ h1, h2, h3, p { margin: 0; }
   font-size: 14px;
   margin-top: 6px;
 }
+
+.stat-card.rank-card strong {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.standing-line,
+.stat-card .standing-line,
+.rank-banner .standing-line {
+  display: block;
+  margin-top: 6px;
+  color: #9a3412;
+  font-size: 20px;
+  line-height: 1.15;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.stat-card.rank-card .standing-line {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.standing-note {
+  margin: 8px 0 0;
+  color: #6a4328;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.rank-banner {
+  padding: 12px;
+  background: #fff6dc;
+  border: 3px solid #1a0a08;
+}
+
+.rank-banner strong {
+  display: block;
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
 .stat-card span {
   color: #6a4328;
   font-size: 18px;
@@ -479,14 +521,15 @@ h1, h2, h3, p { margin: 0; }
 
 .hell-scene {
   position: relative;
-  height: 240px;
+  height: auto;
+  aspect-ratio: 288 / 144;
   margin-bottom: 10px;
   overflow: hidden;
   border: 4px solid #000;
   background: #1a1218;
 }
 
-.hell-scene.compact { height: 168px; }
+.hell-scene.compact { height: auto; aspect-ratio: 288 / 144; }
 
 .hell-canvas {
   display: block;
@@ -507,13 +550,13 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .hud-chip {
-  min-width: 72px;
-  padding: 5px 6px;
+  min-width: 68px;
+  padding: 4px 5px;
   background: #1a100c;
   color: var(--gold);
   border: 3px solid #c48a1a;
   font-family: "Press Start 2P", monospace;
-  font-size: 8px;
+  font-size: 7px;
   text-align: center;
 }
 
@@ -533,8 +576,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 520px) {
   .choice { min-height: 72px; font-size: 8px; }
-  .hell-scene { height: 210px; }
-  .hell-scene.compact { height: 156px; }
+  .hell-scene, .hell-scene.compact { height: auto; aspect-ratio: 288 / 144; }
 }
 
 @media (min-width: 840px) {

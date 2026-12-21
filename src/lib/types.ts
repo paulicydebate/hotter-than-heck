@@ -93,6 +93,8 @@ export type DailyResult = {
   answers: AnswerRecord[]
   edgesUsed: Record<EdgeId, boolean>
   finishedAt: string
+  eloBefore?: number
+  eloAfter?: number
 }
 
 export type CategoryResult = {

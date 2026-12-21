@@ -54,6 +54,8 @@ export function commitFinishedRun(profile: Profile, run: RunState): { profile: P
       answers: run.answers,
       edgesUsed: run.edgesUsed,
       finishedAt: new Date().toISOString(),
+      eloBefore: profile.stats.elo,
+      eloAfter: next.stats.elo,
     }
   }
 

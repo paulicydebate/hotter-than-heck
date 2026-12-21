@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "validate-bank": "node scripts/validate-bank.mjs",
     "test-score": "node --experimental-strip-types scripts/test-score.mjs",
-    "test-edges": "node scripts/test-edges.mjs"
+    "test-edges": "node scripts/test-edges.mjs",
+    "test-standing": "node --experimental-strip-types scripts/test-standing.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

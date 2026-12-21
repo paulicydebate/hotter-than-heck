@@ -38,11 +38,11 @@ export function hellLevelFor(level: number): HellLevel {
   return HELL_LEVELS[clampLevel(level) - 1]
 }
 
-/** LVL 1 starts near 120°F, LVL 6 hits the mockup 666°F, LVL 12 reaches the 999° Core. */
+const LEVEL_TEMPS = [120, 220, 310, 400, 490, 666, 720, 780, 840, 900, 950, 999]
+
+/** Named descent temperatures from The Waiting Room through The 999° Core. */
 export function temperatureForLevel(level: number): number {
-  const clamped = clampLevel(level)
-  if (clamped <= 6) return Math.round(120 + ((clamped - 1) * (666 - 120)) / 5)
-  return Math.round(666 + ((clamped - 6) * (999 - 666)) / 6)
+  return LEVEL_TEMPS[clampLevel(level) - 1]
 }
 
 export function formatTemperature(level: number): string {

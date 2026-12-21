@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { formatTemperature, hellLevelFor } from '../lib/heck'
-import { COMPACT_H, SCENE_H, SCENE_W } from './hell/pixel'
+import { SCENE_H, SCENE_W } from './hell/pixel'
 import { drawHellBackdrop, drawHellElevator, type ImpMood } from './hell/scenes'
 
 export type { ImpMood }
@@ -66,15 +66,14 @@ export function HellScene({
     let running = true
 
     const resize = () => {
-      const height = compactRef.current ? COMPACT_H : SCENE_H
       canvas.width = SCENE_W
-      canvas.height = height
+      canvas.height = SCENE_H
     }
     resize()
 
     const frame = (now: number) => {
       if (!running) return
-      const height = compactRef.current ? COMPACT_H : SCENE_H
+      const height = SCENE_H
       if (canvas.height !== height) resize()
       ctx.imageSmoothingEnabled = false
 
@@ -86,7 +85,7 @@ export function HellScene({
       }
 
       const drop = transition.active
-        ? Math.round(Math.sin(progress * Math.PI) * 14)
+        ? Math.round(Math.sin(progress * Math.PI) * 18)
         : 0
       const drawMood = transition.active ? 'descend' : moodRef.current
       const t = now / 1000
@@ -159,7 +158,7 @@ export function HellScene({
       data-level={level}
       aria-hidden={!showHud}
     >
-      <canvas ref={canvasRef} className="hell-canvas" width={SCENE_W} height={compact ? COMPACT_H : SCENE_H} />
+      <canvas ref={canvasRef} className="hell-canvas" width={SCENE_W} height={SCENE_H} />
       {showHud && (
         <div className="cavern-hud">
           <div className="hud-chip temp-chip">{formatTemperature(level)}</div>

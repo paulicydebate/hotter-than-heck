@@ -1,6 +1,6 @@
 # Hotter Than Heck
 
-An 8-bit Daily Descent for the browser. Drop through 12 levels of trivia heat, use three Edges, and share a spoiler-free result.
+A 16-bit Daily Descent for the browser. Drop through 12 levels of trivia heat, use three Edges, and share a spoiler-free result. Rank cards show your Bronze–Top 1% tier plus a 10,000-player Elo standing such as `Top 18% · #1,840`.
 
 ## Play
 

@@ -4,6 +4,7 @@ import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
 import { ONE_VS_X_EDGES, SOLO_EDGES } from './lib/edges'
 import { descentLevel } from './lib/heck'
+import { formatStandingMove, standingForElo } from './lib/standing'
 import { commitFinishedRun } from './lib/progress'
 import { formatCountdown, msUntilUtcMidnight, utcDateKey } from './lib/rng'
 import {
@@ -65,6 +66,8 @@ export default function App() {
   const dailyDone = Boolean(profile.dailyResults[dateKey])
   const rank = rankForXp(profile.stats.xp)
   const upcoming = nextRank(profile.stats.xp)
+  const standing = standingForElo(profile.stats.elo)
+  const [runEloBefore, setRunEloBefore] = useState(() => loadProfile().stats.elo)
 
   useEffect(() => {
     saveProfile({ ...profile, activeRun: run && run.phase !== 'ended' ? run : null })
@@ -140,6 +143,7 @@ export default function App() {
       reserve: dailySwapReserve(dateKey, questions),
     })
     committed.current = false
+    setRunEloBefore(profile.stats.elo)
     setReserve(created.reserve)
     setRun(created.run)
     setView('play')
@@ -156,6 +160,7 @@ export default function App() {
       reserve: built.reserve,
     })
     committed.current = false
+    setRunEloBefore(profile.stats.elo)
     setReserve(created.reserve)
     setRun(created.run)
     setView('play')
@@ -182,6 +187,7 @@ export default function App() {
       reserve: categorySwapReserve(categoryId, dateKey, questions),
     })
     committed.current = false
+    setRunEloBefore(profile.stats.elo)
     setReserve(created.reserve)
     setRun(created.run)
     setView('play')
@@ -281,6 +287,7 @@ export default function App() {
             dateKey={dateKey}
             countdown={formatCountdown(msUntilUtcMidnight(new Date(now)))}
             rankName={rank.name}
+            standingLabel={standing.label}
             sceneLevel={sceneLevel}
             onDaily={startDaily}
             onEndless={startEndless}
@@ -299,12 +306,13 @@ export default function App() {
           />
         )}
 
-        {view === 'arena' && <ArenaView elo={profile.stats.elo} rankName={rank.name} />}
+        {view === 'arena' && <ArenaView elo={profile.stats.elo} rankName={rank.name} standingLabel={standing.label} />}
 
         {view === 'profile' && (
           <ProfileView
             profile={profile}
             rankName={rank.name}
+            standingLabel={standing.label}
             nextRankName={upcoming?.name ?? null}
             nextRankXp={upcoming?.minXp ?? null}
             onName={(displayName) => persistProfile({ ...profile, displayName })}
@@ -343,6 +351,10 @@ export default function App() {
             dateKey={dateKey}
             shareText={summaryShare}
             copied={copied}
+            eloBefore={run?.mode === 'daily' ? (profile.dailyResults[dateKey]?.eloBefore ?? runEloBefore) : runEloBefore}
+            eloAfter={run?.mode === 'daily' ? (profile.dailyResults[dateKey]?.eloAfter ?? profile.stats.elo) : profile.stats.elo}
+            standingLabel={standing.label}
+            rankName={rank.name}
             onCopy={handleCopy}
             onEndless={startEndless}
             onHome={() => {
@@ -393,6 +405,7 @@ function HomeView(props: {
   dateKey: string
   countdown: string
   rankName: string
+  standingLabel: string
   sceneLevel: number
   onDaily: () => void
   onEndless: () => void
@@ -429,7 +442,7 @@ function HomeView(props: {
         <div className="stat-grid">
           <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
           <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
-          <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
+          <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
           <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
         </div>
       </div>
@@ -616,6 +629,10 @@ function SummaryView(props: {
   dateKey: string
   shareText: string
   copied: boolean
+  eloBefore: number
+  eloAfter: number
+  standingLabel: string
+  rankName: string
   onCopy: () => void
   onEndless: () => void
   onHome: () => void
@@ -651,10 +668,15 @@ function SummaryView(props: {
               ? 'Category daily complete'
               : 'Sudden Death Endless complete'}
         </p>
+        <div className="rank-banner" style={{ marginTop: 12 }}>
+          <strong>{props.rankName}</strong>
+          <span className="standing-line">{props.standingLabel} of 10,000</span>
+          <p className="standing-note">{formatStandingMove(props.eloBefore, props.eloAfter)}</p>
+        </div>
         <div className="stat-grid" style={{ margin: '16px 0' }}>
           <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
           <div className="stat-card"><span>Best streak</span><strong>{props.profile.stats.bestStreak}</strong></div>
-          <div className="stat-card"><span>Rank</span><strong>{rankForXp(props.profile.stats.xp).name}</strong></div>
+          <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
           <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
         </div>
         <div className="share-box">{props.shareText}</div>
@@ -739,6 +761,7 @@ function CategoriesView(props: {
 function ProfileView(props: {
   profile: Profile
   rankName: string
+  standingLabel: string
   nextRankName: string | null
   nextRankXp: number | null
   onName: (name: string) => void
@@ -763,9 +786,10 @@ function ProfileView(props: {
         <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
         <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
         <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
-        <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
+        <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
         <div className="stat-card"><span>Elo preview</span><strong>{props.profile.stats.elo}</strong></div>
       </div>
+      <p className="standing-note">Global standings use a 10,000-player benchmark curve until live multiplayer launches.</p>
       {props.nextRankName && props.nextRankXp !== null && (
         <p className="muted" style={{ margin: '12px 0' }}>
           {props.nextRankXp - props.profile.stats.xp} XP to {props.nextRankName}
@@ -788,13 +812,17 @@ function ProfileView(props: {
   )
 }
 
-function ArenaView({ elo, rankName }: { elo: number; rankName: string }) {
+function ArenaView({ elo, rankName, standingLabel }: { elo: number; rankName: string; standingLabel: string }) {
   return (
     <div>
       <CavernScene level={9} compact />
       <div className="hero">
         <p className="muted">Coming in v2</p>
         <h1>REAL PLAYERS ONLY.</h1>
+        <div className="rank-banner">
+          <strong>{rankName}</strong>
+          <span className="standing-line">{standingLabel} of 10,000</span>
+        </div>
         <p>
           Head-to-Head and 1 vs 100 Live will use your career Elo. Lobbies stay empty until real people sit down.
           No bots, no filler opponents.

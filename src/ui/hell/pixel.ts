@@ -1,6 +1,5 @@
-export const SCENE_W = 192
-export const SCENE_H = 120
-export const COMPACT_H = 88
+export const SCENE_W = 288
+export const SCENE_H = 144
 
 export function fill(ctx: CanvasRenderingContext2D, color: string, w: number, h: number) {
   ctx.fillStyle = color
@@ -29,14 +28,76 @@ export function brickWall(
   brickH = 6,
   shade?: string,
 ) {
-  rect(ctx, 0, 0, w, h, mortar)
+  shadedBricks(ctx, w, h, {
+    mortar,
+    mid: brick,
+    light: shade ?? brick,
+    dark: mortar,
+    brickW,
+    brickH,
+  })
+}
+
+export function shadedBricks(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  colors: {
+    mortar: string
+    mid: string
+    light: string
+    dark: string
+    soot?: string
+    brickW?: number
+    brickH?: number
+  },
+) {
+  const brickW = colors.brickW ?? 12
+  const brickH = colors.brickH ?? 8
+  rect(ctx, 0, 0, w, h, colors.mortar)
   for (let row = 0, y = 0; y < h; row += 1, y += brickH) {
     const offset = row % 2 === 0 ? 0 : Math.floor(brickW / 2)
     for (let x = -brickW; x < w + brickW; x += brickW) {
-      rect(ctx, x + offset + 1, y + 1, brickW - 2, brickH - 2, brick)
-      if (shade) rect(ctx, x + offset + 1, y + 1, brickW - 2, 1, shade)
+      const bx = x + offset + 1
+      const by = y + 1
+      rect(ctx, bx, by, brickW - 2, brickH - 2, colors.mid)
+      rect(ctx, bx, by, brickW - 2, 1, colors.light)
+      rect(ctx, bx, by + brickH - 3, brickW - 2, 1, colors.dark)
+      rect(ctx, bx + brickW - 3, by, 1, brickH - 2, colors.dark)
+      if ((row * 13 + x) % 17 === 0) rect(ctx, bx + 3, by + 2, 3, 1, colors.dark)
+      if (colors.soot && (row * 7 + x) % 11 === 0) rect(ctx, bx + 2, by + 3, 2, 2, colors.soot)
     }
   }
+}
+
+export function ditherBand(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  a: string,
+  b: string,
+) {
+  for (let py = 0; py < h; py += 1) {
+    for (let px = 0; px < w; px += 2) {
+      rect(ctx, x + px + ((py + px) % 4 === 0 ? 1 : 0), y + py, 1, 1, (px + py) % 4 < 2 ? a : b)
+    }
+  }
+}
+
+export function glow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: string,
+) {
+  for (let r = radius; r >= 2; r -= 2) {
+    ctx.globalAlpha = 0.08 + (radius - r) * 0.03
+    rect(ctx, cx - r, cy - Math.floor(r / 2), r * 2, r, color)
+  }
+  ctx.globalAlpha = 1
 }
 
 export function drawSprite(
@@ -138,10 +199,12 @@ export function flame(
 ) {
   const flicker = Math.floor(t * 10 + x) % 3
   const h = height + (flicker === 0 ? 1 : 0)
-  rect(ctx, x + 1, y - h, 3, h, '#ff7a1a')
-  rect(ctx, x + 2, y - h + 1, 1, h - 2, '#ffe08a')
-  rect(ctx, x + (flicker === 2 ? 0 : 1), y - h - 1, 2, 2, '#ffd24a')
-  rect(ctx, x, y - 2, 5, 2, '#e23b2f')
+  glow(ctx, x + 2, y - 2, 8, '#ff9a3a')
+  rect(ctx, x + 1, y - h, 4, h, '#ff7a1a')
+  rect(ctx, x + 2, y - h + 1, 2, h - 2, '#ffe08a')
+  rect(ctx, x + (flicker === 2 ? 0 : 1), y - h - 2, 3, 3, '#ffd24a')
+  rect(ctx, x, y - 2, 6, 2, '#e23b2f')
+  rect(ctx, x + 2, y - h + 2, 1, 2, '#fff4c2')
 }
 
 export function lavaColumn(
@@ -158,10 +221,15 @@ export function lavaColumn(
     : ['#ffb347', '#ff7a1a', '#e23b2f', '#9e1f1a']
   rect(ctx, x - 1, top, width + 2, bottom - top, '#1a0a08')
   for (let y = top; y < bottom; y += 1) {
-    const band = Math.floor((y + t * 14) / 3) % colors.length
+    const band = Math.floor((y + t * 18) / 3) % colors.length
     rect(ctx, x, y, width, 1, colors[band])
-    if ((y + Math.floor(t * 8)) % 7 === 0) rect(ctx, x + 1, y, Math.max(1, width - 2), 1, colors[0])
+    if ((y + Math.floor(t * 10)) % 6 === 0) rect(ctx, x + 1, y, Math.max(1, width - 2), 1, colors[0])
+    if ((y + Math.floor(t * 7)) % 9 === 0) rect(ctx, x + width - 2, y, 1, 1, colors[1])
   }
+  const foam = Math.floor(t * 8) % 3
+  rect(ctx, x - 1, bottom - 3, width + 2, 2, '#ffe08a')
+  rect(ctx, x + foam, bottom - 4, 2, 2, '#fff4c2')
+  rect(ctx, x + width - 3 - foam, bottom - 5, 2, 1, '#ffd24a')
 }
 
 export function risingBits(
@@ -202,4 +270,38 @@ export function fallingBits(
 export function hash(n: number) {
   const x = Math.sin(n * 127.1) * 43758.5453
   return x - Math.floor(x)
+}
+
+export function ditherFill(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  a: string,
+  b: string,
+) {
+  rect(ctx, x, y, w, h, a)
+  for (let py = 0; py < h; py += 1) {
+    for (let px = py % 2; px < w; px += 2) {
+      rect(ctx, x + px, y + py, 1, 1, b)
+    }
+  }
+}
+
+export function shadedBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  mid: string,
+  light: string,
+  dark: string,
+) {
+  rect(ctx, x, y, w, h, mid)
+  rect(ctx, x, y, w, 1, light)
+  rect(ctx, x, y, 1, h, light)
+  rect(ctx, x, y + h - 1, w, 1, dark)
+  rect(ctx, x + w - 1, y, 1, h, dark)
 }
