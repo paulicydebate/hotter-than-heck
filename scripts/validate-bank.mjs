@@ -10,6 +10,21 @@ if (!bank.version || !Array.isArray(bank.categories) || !Array.isArray(bank.ques
   errors.push('Bank is missing version, categories, or questions')
 }
 
+function descendantIds(categoryId) {
+  const ids = new Set([categoryId])
+  const queue = [categoryId]
+  while (queue.length > 0) {
+    const current = queue.shift()
+    for (const child of bank.categories.filter((category) => category.parentId === current)) {
+      if (!ids.has(child.id)) {
+        ids.add(child.id)
+        queue.push(child.id)
+      }
+    }
+  }
+  return ids
+}
+
 const ids = new Set()
 for (const question of bank.questions) {
   if (ids.has(question.id)) errors.push(`Duplicate id ${question.id}`)
@@ -28,12 +43,28 @@ for (let tier = 1; tier <= 12; tier += 1) {
 }
 
 for (const category of bank.categories) {
-  const childIds = bank.categories.filter((item) => item.parentId === category.id).map((item) => item.id)
-  const count = (byCat[category.id] ?? 0) + childIds.reduce((sum, id) => sum + (byCat[id] ?? 0), 0)
-  if (count < 5) errors.push(`${category.id} has only ${count} questions`)
+  const idsInBranch = descendantIds(category.id)
+  const count = bank.questions.filter((question) => idsInBranch.has(question.categoryId)).length
+  const direct = byCat[category.id] ?? 0
+  if (count < 5) errors.push(`${category.id} has only ${count} questions after subcategory rollup`)
+  if (direct === 0 && category.parentId === null && count === 0) {
+    errors.push(`${category.id} is an empty parent category`)
+  }
 }
 
-if (bank.questions.length < 48) errors.push('Starter bank needs at least 48 questions')
+const film = bank.categories.find((category) => category.name === 'Film & TV')
+if (!film) {
+  errors.push('Missing Film & TV parent category')
+} else {
+  const filmCount = bank.questions.filter((question) => descendantIds(film.id).has(question.categoryId)).length
+  const filmDirect = byCat[film.id] ?? 0
+  if (filmDirect !== 0) {
+    console.log(`Film & TV has ${filmDirect} direct questions`)
+  }
+  if (filmCount < 5) errors.push(`Film & TV rollup only found ${filmCount} questions`)
+}
+
+if (bank.questions.length < 48) errors.push('Question bank needs at least 48 questions')
 
 if (errors.length) {
   console.error(errors.join('\n'))
@@ -42,3 +73,7 @@ if (errors.length) {
 
 console.log(`OK: ${bank.questions.length} questions, ${bank.categories.length} categories`)
 console.log('Difficulty counts', diffs)
+if (film) {
+  const filmCount = bank.questions.filter((question) => descendantIds(film.id).has(question.categoryId)).length
+  console.log(`Film & TV rollup: ${filmCount} questions from child categories`)
+}

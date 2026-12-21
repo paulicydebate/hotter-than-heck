@@ -32,7 +32,7 @@ Head-to-Head and 1 vs 100 Live are previewed only. Those modes will use real pla
 
 ## Question bank
 
-Questions load from [`src/data/question-bank.json`](src/data/question-bank.json).
+Questions load from [`src/data/question-bank.json`](src/data/question-bank.json). The current bank has 599 verified questions. Parent categories such as Film & TV draw from every question in their subcategories.
 
 To hot-swap a larger bank, replace that file with the same schema and rebuild:
 
