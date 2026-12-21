@@ -160,10 +160,10 @@ export function HellScene({
           {typeof maxPoints === 'number' && <div className="hud-chip max-chip">MAX {maxPoints.toLocaleString()}</div>}
         </div>
       )}
-      <div className="zone-label">LVL {level} · {info.shortName}</div>
+      <div className="zone-label">{info.shortName} · {info.boss}</div>
       {banner && (
         <div className="area-banner">
-          <span>{info.name}</span>
+          <span>{info.name} · {info.boss}</span>
         </div>
       )}
     </div>
