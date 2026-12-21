@@ -29,10 +29,11 @@ export function descendantIds(categoryId: string): Set<string> {
 
 export function questionsForCategory(categoryId: string): Question[] {
   const ids = descendantIds(categoryId)
-  return QUESTION_BANK.questions.filter((question) => ids.has(question.categoryId))
+  return QUESTION_BANK.questions
+    .filter((question) => ids.has(question.categoryId))
+    .map((q) => ({ ...q, difficulty: q.categoryDifficulty ?? q.difficulty }))
 }
 
 export function categoryLabel(question: Question): string {
   return question.categoryPath[question.categoryPath.length - 1] ?? question.categoryPath[0] ?? 'Trivia'
 }
-

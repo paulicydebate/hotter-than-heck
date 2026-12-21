@@ -203,3 +203,8 @@ details[open]>summary::before{content:"−"}
   .run-record {padding:8px}
   .online .room-entry {flex-direction:column}
 }
+
+.daily-review { text-align:left; font:21px/1.25 VT323,monospace; overflow-wrap:anywhere; margin:12px 0; }
+.daily-review summary { color:var(--gold); cursor:pointer; min-height:44px; padding:10px 0; border-top:1px solid var(--rule); }
+.daily-review p { margin:6px 0; color:#ffe7ca; }
+.daily-review select { background:#201523; color:inherit; min-height:44px; font:inherit; }

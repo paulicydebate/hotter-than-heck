@@ -1,3 +1,4 @@
+import { arrange } from './order.mjs'
 import { scoreQuestion, QUESTION_MS } from '../src/lib/score.ts'
 import { cornerCutterEliminations } from '../src/lib/edges.ts'
 import bank from '../src/data/question-bank.json' with { type: 'json' }
@@ -5,7 +6,9 @@ import bank from '../src/data/question-bank.json' with { type: 'json' }
 export const GROUP_ROUNDS = 12
 export const CAPACITY = 100
 export const CUT = 0.15
-const tiers = Array.from({ length: 12 }, (_, i) => bank.questions.filter((q) => q.difficulty === i + 1))
+const tiers = Array.from({ length: 12 }, (_, i) =>
+  bank.questions.filter((q) => q.dailyPool !== 'specialist' && q.difficulty === i + 1),
+)
 const questions = new Map(bank.questions.map((q) => [q.id, q]))
 const random = (n) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * n)
 export function check(ok, message) {
@@ -13,6 +16,7 @@ export function check(ok, message) {
 }
 export function room(code, scheduled, now) {
   return {
+    orderSeed: crypto.randomUUID(),
     code,
     scheduled,
     kind: scheduled ? 'show' : 'custom',
@@ -36,7 +40,7 @@ function draw(m, tier) {
   m.history.push(q.id)
   return q.id
 }
-const question = (m, p) => questions.get(p.swap || m.question)
+const question = (m, p) => arrange(questions.get(p.swap || m.question), m.orderSeed, m.round)
 function nextRound(m, now) {
   m.round++
   m.phase = 'answer'
@@ -45,7 +49,8 @@ function nextRound(m, now) {
   m.sequence = 0
   m.tier = Math.min(12, m.round)
   m.question = m.deck?.[m.round - 1] ?? draw(m, m.tier)
-  m.tier = questions.get(m.question).difficulty
+  const base = questions.get(m.question)
+  m.tier = m.options?.category ? (base.categoryDifficulty ?? base.difficulty) : base.difficulty
   for (const p of m.players)
     Object.assign(p, { answer: null, miss: null, armed: false, cut: [], swap: null, copy: null, earned: 0 })
 }

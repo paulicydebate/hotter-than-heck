@@ -35,7 +35,10 @@ export function custom(m, options = {}) {
     throw new RangeError('Invalid match settings')
   const categories = new Set([category])
   for (const id of categories) for (const c of bank.categories) if (c.parentId === id) categories.add(c.id)
-  const pool = bank.questions.filter(
+  const source = category
+    ? bank.questions.map((q) => ({ ...q, difficulty: q.categoryDifficulty ?? q.difficulty }))
+    : bank.questions.filter((q) => q.dailyPool !== 'specialist')
+  const pool = source.filter(
     (q) => (!category || categories.has(q.categoryId)) && q.difficulty >= low && q.difficulty <= high,
   )
   if (pool.length < rounds + (edges ? 1 : 0))
@@ -60,7 +63,7 @@ export function custom(m, options = {}) {
   m.options = { rounds, seconds, category, low, high, edges, listed }
   m.deck = deck
   m.replacements = deck.map((id) => {
-    const tier = bank.questions.find((q) => q.id === id).difficulty
+    const tier = source.find((q) => q.id === id).difficulty
     const sorted = pool.slice().sort((a, b) => Math.abs(a.difficulty - tier) - Math.abs(b.difficulty - tier))
     return sorted[0]?.id
   })

@@ -6,7 +6,11 @@ const make = (count, scheduled) => {
   for (let i = 0; i < count; i++) seat(m, { id: String(i), name: 'P' + i })
   return m
 }
-const answer = (m) => bank.questions.find((q) => q.id === m.question).correctIndex
+const answer = (m) => {
+  const q = bank.questions.find((x) => x.id === m.question)
+  const player = m.players.find((p) => !p.swap)
+  return view(m, player.id, m.start).question.choices.indexOf(q.choices[q.correctIndex])
+}
 const choose = (m, id, choice, ms = 800) =>
   submit(m, id, { choice, question: m.question, round: m.round }, m.start + ms)
 const edge = (m, id, e) => submit(m, id, { edge: e, round: m.round }, m.start + 300)

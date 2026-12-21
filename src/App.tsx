@@ -1,3 +1,4 @@
+import { DailyReview } from './ui/DailyReview'
 import { Book, Crest, Wardrobe } from './ui/Regalia'
 import { Online } from './ui/Online'
 import { Gates } from './ui/Gates'
@@ -839,6 +840,7 @@ function SummaryView(props: {
           </div>
         </div>
         <div className="share-box">{props.shareText}</div>
+        {mode === 'daily' && <DailyReview answers={answers} report />}
         <div className="hero-actions" style={{ marginTop: 14 }}>
           <button className="primary-btn" onClick={props.onCopy}>
             {props.copied ? 'COPIED' : 'COPY SHARE GRID'}
@@ -937,6 +939,16 @@ function ProfileView(props: {
 }) {
   return (
     <div className="profile-room">
+      <details className="daily-review">
+        <summary>Daily history</summary>
+        {!Object.keys(props.profile.dailyResults).length && <p>Finish a Daily Descent to review it here.</p>}
+        {Object.keys(props.profile.dailyResults)
+          .sort()
+          .reverse()
+          .map((day) => (
+            <DailyReview key={day} title={day + ' UTC'} answers={props.profile.dailyResults[day].answers} />
+          ))}
+      </details>
       <CavernScene level={2} compact />
       <div className="hero" style={{ marginBottom: 14 }}>
         <p className="muted">Imp card · Choose your colors</p>

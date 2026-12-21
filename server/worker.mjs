@@ -36,6 +36,12 @@ export class Arena extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS saves(id TEXT PRIMARY KEY, data TEXT, revision INTEGER)')
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, data TEXT, due INTEGER)')
     this.sql.exec('CREATE TABLE IF NOT EXISTS credits(id TEXT,day TEXT,qid TEXT,PRIMARY KEY(id,day,qid))')
+    this.sql.exec('CREATE TABLE IF NOT EXISTS reports(id TEXT,qid TEXT,reason TEXT,PRIMARY KEY(id,qid))')
+    this.sql.exec(
+      'CREATE TABLE IF NOT EXISTS dailyScores(id TEXT,day TEXT,correct INTEGER,PRIMARY KEY(id,day))',
+    )
+    this.sql.exec('CREATE TABLE IF NOT EXISTS dailyDeck(day TEXT PRIMARY KEY, ids TEXT, seed TEXT)')
+    this.sql.exec('CREATE TABLE IF NOT EXISTS lastDaily(qid TEXT PRIMARY KEY, stamp INTEGER)')
     this.sql.exec('CREATE TABLE IF NOT EXISTS solo(id TEXT PRIMARY KEY,data TEXT)')
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS ladders(id TEXT PRIMARY KEY, soloElo INTEGER DEFAULT 1000, soloCount INTEGER DEFAULT 0,showElo INTEGER DEFAULT 1000,showGames INTEGER DEFAULT 0)',
@@ -127,6 +133,16 @@ export class Arena extends DurableObject {
     check(me, 'Account key not recognized')
     if (!this.row('SELECT id FROM ladders WHERE id=?', me.id))
       this.sql.exec('INSERT OR IGNORE INTO ladders(id) VALUES(?)', me.id)
+    if (action === 'report') {
+      check(
+        ['Too hard', 'Too easy', 'Wrong answer', 'Ambiguous', 'Wrong topic'].includes(b.reason) &&
+          typeof b.qid === 'string' &&
+          this.row('SELECT 1 FROM credits WHERE id=? AND qid=?', me.id, b.qid),
+        'Only recently played questions can be reported',
+      )
+      this.sql.exec('INSERT OR REPLACE INTO reports VALUES(?,?,?)', me.id, b.qid, b.reason)
+      return { ok: true }
+    }
     if (action === 'solo') return solo(this, me.id, b, now)
     const next = showTime(now, this.env.SHOW_HOUR_UTC, this.env.SHOW_DAYS_UTC)
     if (action === 'register' || action === 'account') {

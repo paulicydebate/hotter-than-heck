@@ -84,7 +84,9 @@ for (let i = 1; i <= 12; i++) {
     code,
     round: i,
     question: q.question.id,
-    choice: bank.questions.find((x) => x.id === q.question.id).correctIndex,
+    choice: ((raw) => q.question.choices.indexOf(raw.choices[raw.correctIndex]))(
+      bank.questions.find((x) => x.id === q.question.id),
+    ),
   })
   await tick()
   if (i < 12) await tick()
@@ -108,7 +110,9 @@ const answerSolo = (r) => {
     session: r.session,
     index: r.index,
     question: q.id,
-    choice: bank.questions.find((x) => x.id === q.id).correctIndex,
+    choice: ((raw) => q.choices.indexOf(raw.choices[raw.correctIndex]))(
+      bank.questions.find((x) => x.id === q.id),
+    ),
   })
 }
 const run = await startSolo()
@@ -120,6 +124,25 @@ const after = (await call(a.key, 'account')).me
 assert.ok(after.soloElo > 1000)
 await answerSolo(await startSolo())
 assert.equal((await call(a.key, 'account')).me.soloElo, after.soloElo)
+assert.equal(run.orderSeed, undefined)
+const peer = await call(b.key, 'solo', { move: 'start', mode: 'daily' })
+assert.deepEqual(peer.questions, run.questions)
+let play = await startSolo()
+play = await call(a.key, 'solo', {
+  move: 'swap',
+  session: play.session,
+  index: 0,
+  question: play.questions[0].id,
+})
+assert.notEqual(play.questions[0].id, run.questions[0].id)
+for (let index = 0; index < 12; index++) {
+  play = await answerSolo(play)
+  assert.equal(play.answers[index].correct, true)
+  assert.equal(play.answers[index].choices.length, 4)
+  if (index === 0) await call(a.key, 'report', { qid: play.questions[0].id, reason: 'Too hard' })
+  play = await call(a.key, 'solo', { move: 'next', index, session: play.session })
+}
+assert.equal(db.prepare('SELECT correct FROM dailyScores').get().correct, 12)
 const opts = { listed: true, rounds: 5, seconds: 10, edges: false, category: 'music', low: 1, high: 12 }
 const g = await call(a.key, 'create', { options: opts, ranked: true })
 assert.equal((await call(b.key, 'account')).rooms[0].code, g.code)

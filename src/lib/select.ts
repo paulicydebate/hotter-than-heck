@@ -1,37 +1,72 @@
 import { rotateCategory } from './categoryRotation.ts'
 import { QUESTION_BANK, questionsForCategory } from './bank.ts'
-import { hashString, mulberry32, pickOne, shuffleInPlace } from './rng.ts'
+import { hashString, mulberry32, shuffleInPlace } from './rng.ts'
 import type { Question } from './types'
 
-function unusedPool(used: Set<string>, difficulty?: number): Question[] {
-  return QUESTION_BANK.questions.filter((question) => {
-    if (used.has(question.id)) return false
-    if (difficulty !== undefined && question.difficulty !== difficulty) return false
-    return true
-  })
+export function dailyEligible(q: Question) {
+  // Older development fixtures predate editorial labels.
+  if (!q.dailyPool) return QUESTION_BANK.questions.length === 2200 && !QUESTION_BANK.starterCategoryIds
+  return q.difficulty <= 3
+    ? q.dailyPool === 'starter' && QUESTION_BANK.starterCategoryIds?.includes(q.categoryId)
+    : q.dailyPool === 'general'
 }
 
-export function buildDailyLadder(dateKey: string): Question[] {
-  const rng = mulberry32(hashString(`99percent-daily-v1-${dateKey}`))
-  const used = new Set<string>()
-  const ladder: Question[] = []
+function compatible(q: Question, ladder: Question[], slot: number) {
+  const domain = q.categoryPath[0]
+  const others = ladder.filter((_, i) => i !== slot)
+  const domains = others.map((x) => x.categoryPath[0])
+  return (
+    !others.some((x) => x.categoryId === q.categoryId) &&
+    domains.filter((x) => x === domain).length < 2 &&
+    ladder[slot - 1]?.categoryPath[0] !== domain &&
+    ladder[slot + 1]?.categoryPath[0] !== domain &&
+    new Set([...domains, domain]).size + 11 - others.length >= 8
+  )
+}
 
-  for (let tier = 1; tier <= 12; tier += 1) {
-    let pool = unusedPool(used, tier)
-    if (pool.length === 0) pool = unusedPool(used)
-    const pick = pickOne(pool, rng)
-    used.add(pick.id)
-    ladder.push(pick)
+export function buildDailyLadder(dateKey: string, last = new Map<string, number>()): Question[] {
+  const rng = mulberry32(hashString('daily-v2-' + dateKey))
+  const today = Math.floor(Date.parse(dateKey) / 86400000)
+  const pools = Array.from({ length: 12 }, () => [] as Question[])
+  for (const q of QUESTION_BANK.questions) if (dailyEligible(q)) pools[q.difficulty - 1].push(q)
+  const age = (q: Question) => today - (last.get(q.id) ?? -Infinity)
+  for (const pool of pools) shuffleInPlace(pool, rng).sort((a, b) => age(b) - age(a))
+  // Try a strict cooldown first, then prefer the least recently used eligible item.
+  for (const cooldown of [180, 0]) {
+    const ladder: Question[] = []
+    let budget = 2500
+    function fill(): boolean {
+      const slot = ladder.length
+      if (slot === 12) return true
+      if (--budget < 0) return false
+      const tried = new Set<string>()
+      for (const q of pools[slot]) {
+        if (budget < 0 || age(q) < cooldown) break
+        if (tried.has(q.categoryId) || !compatible(q, ladder, slot)) continue
+        tried.add(q.categoryId)
+        ladder.push(q)
+        if (fill()) return true
+        ladder.pop()
+      }
+      return false
+    }
+    if (fill()) return ladder
   }
+  throw new RangeError('Daily pool needs more eligible topics')
+}
 
-  return ladder
+export function dailyReplacement(date: string, ladder: Question[], slot: number) {
+  const pool = dailySwapReserve(date, ladder).filter((q) => dailyEligible(q) && q.difficulty === slot + 1)
+  return pool.filter((q) => compatible(q, ladder, slot))
 }
 
 export function dailySwapReserve(dateKey: string, ladder: Question[]): Question[] {
   const used = new Set(ladder.map((question) => question.id))
   const rng = mulberry32(hashString(`99percent-daily-swap-v1-${dateKey}`))
   return shuffleInPlace(
-    QUESTION_BANK.questions.filter((question) => !used.has(question.id)),
+    QUESTION_BANK.questions.filter(
+      (question) => !used.has(question.id) && question.dailyPool !== 'specialist',
+    ),
     rng,
   )
 }
@@ -51,7 +86,10 @@ export function categorySwapReserve(categoryId: string, dateKey: string, run: Qu
 
 export function buildEndlessLadder(seed = Date.now()): { questions: Question[]; reserve: Question[] } {
   const rng = mulberry32(hashString(`99percent-endless-${seed}`))
-  const shuffled = shuffleInPlace([...QUESTION_BANK.questions], rng)
+  const shuffled = shuffleInPlace(
+    QUESTION_BANK.questions.filter((q) => q.dailyPool !== 'specialist'),
+    rng,
+  )
   const byDifficulty = new Map<number, Question[]>()
   for (const question of shuffled) {
     const list = byDifficulty.get(question.difficulty) ?? []
@@ -93,4 +131,3 @@ export function takeSwapQuestion(
     reserve: reserve.filter((question) => question.id !== next.id),
   }
 }
-

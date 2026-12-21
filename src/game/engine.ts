@@ -200,6 +200,7 @@ function finishQuestion(
     ...run.answers,
     {
       questionId: question.id,
+      ...(run.mode==="daily" ? {choices:question.choices, explanation:question.explanation} : {}),
       prompt: question.prompt,
       difficulty: question.difficulty,
       categoryId: question.categoryId,

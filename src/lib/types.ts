@@ -12,6 +12,8 @@ export type Question = {
   prompt: string
   choices: [string, string, string, string] | string[]
   correctIndex: number
+  categoryDifficulty?: number
+  dailyPool?: 'starter' | 'general' | 'specialist'
   difficulty: number
   categoryId: string
   categoryPath: string[]
@@ -20,6 +22,7 @@ export type Question = {
 }
 
 export type QuestionBank = {
+  starterCategoryIds?: string[]
   version: string
   generatedAt: string
   categories: Category[]
@@ -33,6 +36,8 @@ export type EdgeId = 'corner' | 'double' | 'swap'
 export type Phase = 'answering' | 'locked' | 'reveal' | 'ended'
 
 export type AnswerRecord = {
+  choices?: string[]
+  explanation?: string
   questionId: string
   prompt: string
   difficulty: number
@@ -157,4 +162,3 @@ export type RankTier = {
   name: string
   minElo: number
 }
-
