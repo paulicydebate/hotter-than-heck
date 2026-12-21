@@ -170,11 +170,12 @@ export function Online() {
         <button className="primary-btn" disabled={busy} onClick={() => void act(() => login(null))}>
           {busy ? 'ENTERING…' : 'PLAY AS GUEST'}
         </button>
+        <label htmlFor="guest-key">Existing account key</label>
         <input
           className="name-input"
           type="password"
           autoComplete="off"
-          aria-label="Account key"
+          id="guest-key"
           placeholder="Existing account key"
           value={key}
           onChange={(e) => setKey(e.target.value)}
@@ -379,212 +380,222 @@ export function Online() {
     )
   }
   return (
-    <section className="hero online">
+    <section className="hero online lobby">
       <h1>
         {me.name} · {me.overall} OVERALL
       </h1>
-      <p>
+      <p className="identity">
         {rankForElo(me.overall).name} · Solo {me.soloElo} · Ranked {me.elo} · Show {me.showElo}
       </p>
-      {notice}
-      <button className="primary-btn" disabled={busy} onClick={() => play('ranked')}>
-        RANKED DUEL
-      </button>
-      <p>Automatic pairing · 12 questions · 25s · All three solo Edges</p>
-      <details>
-        <summary>Custom group match · Unranked</summary>
-        <label>
-          Topic{' '}
-          <select
-            value={options.category}
-            onChange={(e) => configure({ ...options, category: e.target.value })}
-          >
-            <option value="">All topics</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.count})
-              </option>
-            ))}
-          </select>
-        </label>
-        {(['rounds', 'seconds', 'low', 'high'] as const).map((k) => (
-          <label key={k}>
-            {{ rounds: 'Questions', seconds: 'Seconds', low: 'Minimum tier', high: 'Maximum tier' }[k]}
+      <div className="match-tools">
+        {notice}
+        <button className="primary-btn" disabled={busy} onClick={() => play('ranked')}>
+          RANKED DUEL
+        </button>
+        <p>Play 12 questions against a matched opponent. Each question lasts 25 seconds. All three solo Edges are available.</p>
+        <details>
+          <summary>Custom group match · Unranked</summary>
+          <label>
+            Topic{' '}
             <select
-              value={options[k]}
-              onChange={(e) => configure({ ...options, [k]: Number(e.target.value) })}
+              value={options.category}
+              onChange={(e) => configure({ ...options, category: e.target.value })}
             >
-              {(k === 'rounds'
-                ? [5, 10, 12, 20]
-                : k === 'seconds'
-                  ? [10, 15, 25, 40]
-                  : Array.from({ length: 12 }, (_, i) => i + 1)
-              ).map((n) => (
-                <option key={n}>{n}</option>
+              <option value="">All topics</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.count})
+                </option>
               ))}
             </select>
           </label>
-        ))}
-        <label>
-          Enable Edges
+          {(['rounds', 'seconds', 'low', 'high'] as const).map((k) => (
+            <label key={k}>
+              {{ rounds: 'Questions', seconds: 'Seconds', low: 'Minimum tier', high: 'Maximum tier' }[k]}
+              <select
+                value={options[k]}
+                onChange={(e) => configure({ ...options, [k]: Number(e.target.value) })}
+              >
+                {(k === 'rounds'
+                  ? [5, 10, 12, 20]
+                  : k === 'seconds'
+                    ? [10, 15, 25, 40]
+                    : Array.from({ length: 12 }, (_, i) => i + 1)
+                ).map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <label>
+            Enable Edges
+            <input
+              type="checkbox"
+              checked={options.edges}
+              onChange={() => configure({ ...options, edges: !options.edges })}
+            />
+          </label>
+          <label>
+            List publicly
+            <input
+              type="checkbox"
+              checked={options.listed}
+              onChange={() => configure({ ...options, listed: !options.listed })}
+            />
+          </label>
+          <button className="secondary-btn" disabled={busy} onClick={() => play('create', { options })}>
+            HOST GROUP MATCH
+          </button>
+        </details>
+        <details>
+          <summary>Public rooms ({user.rooms.length})</summary>
+          {!user.rooms.length && <p>No public rooms are open.</p>}
+          <button className="secondary-btn" disabled={busy} onClick={() => void act(() => login())}>
+            REFRESH PUBLIC ROOMS
+          </button>
+          {user.rooms.map((r) => (
+            <button
+              key={r.code}
+              className="secondary-btn"
+              disabled={busy}
+              onClick={() => play('join', { code: r.code })}
+            >
+              {r.host} · {r.count} playing
+            </button>
+          ))}
+        </details>
+        <label htmlFor="room-code">Room code</label>
+        <div className="room-entry">
           <input
-            type="checkbox"
-            checked={options.edges}
-            onChange={() => configure({ ...options, edges: !options.edges })}
+            className="name-input"
+            id="room-code"
+            placeholder="Room code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
           />
-        </label>
-        <label>
-          List publicly
-          <input
-            type="checkbox"
-            checked={options.listed}
-            onChange={() => configure({ ...options, listed: !options.listed })}
-          />
-        </label>
-        <button className="secondary-btn" disabled={busy} onClick={() => play('create', { options })}>
-          HOST GROUP MATCH
-        </button>
-      </details>
-      <button className="secondary-btn" disabled={busy} onClick={() => void act(() => login())}>
-        REFRESH PUBLIC ROOMS
-      </button>
-      {user.rooms.map((r) => (
-        <button
-          key={r.code}
-          className="secondary-btn"
-          disabled={busy}
-          onClick={() => play('join', { code: r.code })}
-        >
-          {r.host} · {r.count} playing
-        </button>
-      ))}
-      <div className="room-entry">
-        <input
-          className="name-input"
-          aria-label="Room code"
-          placeholder="Room code"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-        <button className="secondary-btn" disabled={busy || !code.trim()} onClick={() => play('join')}>
-          JOIN
-        </button>
-      </div>
-      <h3>1 vs 99 · {new Date(user.next).toLocaleString()}</h3>
-      <p>Queue opens 15 minutes before showtime. 10–100 players.</p>
-      {now >= user.next ? (
-        <button className="secondary-btn" onClick={() => void act(() => login())}>
-          NEXT SHOW
-        </button>
-      ) : (
-        <button
-          className="secondary-btn"
-          disabled={busy || now < user.next - 900000}
-          onClick={() => play('queue', { slot: user.next })}
-        >
-          JOIN SCHEDULED SHOW
-        </button>
-      )}
-      <details>
-        <summary>Show rules and Edges</summary>
-        <p>
-          One random entrant faces the crowd. A miss promotes the highest ranked survivor from the crowd. Each
-          round cuts the bottom {user.cut}% of the remaining crowd. The last two play sudden death without
-          Edges.
-        </p>
-        {ONE_VS_X_EDGES.map((e) => (
-          <p key={e.id}>
-            <strong>{e.name}</strong> · {e.description}
-          </p>
-        ))}
-      </details>
-      <h3>Overall leaderboard</h3>
-      {!user.board.length && <p>Complete the first match to appear here.</p>}
-      {user.board.map((p, i) => (
-        <div key={p.id} className="score-row">
-          <span>
-            {i + 1}. {p.name}
-          </span>
-          <strong>{p.overall}</strong>
+          <button className="secondary-btn" disabled={busy || !code.trim()} onClick={() => play('join')}>
+            JOIN
+          </button>
         </div>
-      ))}
-      <details open={showKey} onToggle={(e) => reveal(e.currentTarget.open)}>
-        <summary>Guest key &amp; solo backups</summary>
-        <p>Clearing browser data removes your local identity. Keep your key to play on another device.</p>
-        <input
-          className="name-input"
-          type="password"
-          aria-label="Restore existing key"
-          placeholder="Existing account key"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-        />
-        <button
-          className="secondary-btn"
-          disabled={busy || !key.trim()}
-          onClick={() => {
-            if (confirm('Switch guests? Save your current key first.')) void act(() => login(key.trim()))
-          }}
-        >
-          USE EXISTING KEY
-        </button>
-        <p>
-          Save this private key in a password manager. Anyone with it can access your account. There is no
-          email recovery.
-        </p>
-        <code>{showKey && localStorage.getItem(KEY)}</code>
-        <button
-          className="secondary-btn"
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
+        <h3>1 vs 99 · {new Date(user.next).toLocaleString()}</h3>
+        <p>Queue opens 15 minutes before showtime. 10–100 players.</p>
+        {now >= user.next ? (
+          <button className="secondary-btn" onClick={() => void act(() => login())}>
+            NEXT SHOW
+          </button>
+        ) : (
+          <button
+            className="secondary-btn"
+            disabled={busy || now < user.next - 900000}
+            onClick={() => play('queue', { slot: user.next })}
+          >
+            JOIN SCHEDULED SHOW
+          </button>
+        )}
+        <details>
+          <summary>Show rules and Edges</summary>
+          <p>
+            One random entrant faces the crowd. A miss promotes the highest ranked survivor from the crowd.
+            Each round cuts the bottom {user.cut}% of the remaining crowd. The last two play sudden death
+            without Edges.
+          </p>
+          {ONE_VS_X_EDGES.map((e) => (
+            <p key={e.id}>
+              <strong>{e.name}</strong> · {e.description}
+            </p>
+          ))}
+        </details>
+      </div>
+      <div className="board">
+        <h3>Overall leaderboard</h3>
+        {!user.board.length && <p>Complete the first match to appear here.</p>}
+        {user.board.map((p, i) => (
+          <div key={p.id} className="score-row">
+            <span>
+              {i + 1}. {p.name}
+            </span>
+            <strong>{p.overall}</strong>
+          </div>
+        ))}
+        <details open={showKey} onToggle={(e) => reveal(e.currentTarget.open)}>
+          <summary>Guest key &amp; solo backups</summary>
+          <p>Clearing browser data removes your local identity. Keep your key to play on another device.</p>
+          <label htmlFor="restore-key">Existing account key</label>
+          <input
+            className="name-input"
+            type="password"
+            id="restore-key"
+            placeholder="Existing account key"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+          <button
+            className="secondary-btn"
+            disabled={busy || !key.trim()}
+            onClick={() => {
+              if (confirm('Switch guests? Save your current key first.')) void act(() => login(key.trim()))
+            }}
+          >
+            USE EXISTING KEY
+          </button>
+          <p>
+            Save this private key in a password manager. Anyone with it can access your account. There is no
+            email recovery.
+          </p>
+          <code>{showKey && localStorage.getItem(KEY)}</code>
+          <button
+            className="secondary-btn"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                if (
+                  user.revision &&
+                  !confirm('Replace the current cloud backup with this device’s solo progress?')
+                )
+                  return
+                const r = await request<{ revision: number }>('backup', {
+                  profile: loadProfile(),
+                  revision: user.revision,
+                })
+                setUser({ ...user, revision: r.revision })
+                tell('Backup saved.')
+              })
+            }
+          >
+            BACK UP SOLO PROGRESS
+          </button>
+          <button
+            className="secondary-btn"
+            disabled={busy || !user.revision}
+            onClick={() =>
+              void act(async () => {
+                if (!confirm('Replace solo progress on this device with the cloud backup?')) return
+                const r = await request<{ profile: ReturnType<typeof loadProfile> }>('restore')
+                saveProfile(r.profile)
+                location.reload()
+              })
+            }
+          >
+            RESTORE BACKUP
+          </button>
+          <button
+            className="ghost-btn"
+            onClick={() => {
               if (
-                user.revision &&
-                !confirm('Replace the current cloud backup with this device’s solo progress?')
+                !confirm(
+                  'Save your private key before leaving. Without it you cannot restore this guest identity. Continue?',
+                )
               )
                 return
-              const r = await request<{ revision: number }>('backup', {
-                profile: loadProfile(),
-                revision: user.revision,
-              })
-              setUser({ ...user, revision: r.revision })
-              tell('Backup saved.')
-            })
-          }
-        >
-          BACK UP SOLO PROGRESS
-        </button>
-        <button
-          className="secondary-btn"
-          disabled={busy || !user.revision}
-          onClick={() =>
-            void act(async () => {
-              if (!confirm('Replace solo progress on this device with the cloud backup?')) return
-              const r = await request<{ profile: ReturnType<typeof loadProfile> }>('restore')
-              saveProfile(r.profile)
-              location.reload()
-            })
-          }
-        >
-          RESTORE BACKUP
-        </button>
-        <button
-          className="ghost-btn"
-          onClick={() => {
-            if (
-              !confirm(
-                'Save your private key before leaving. Without it you cannot restore this guest identity. Continue?',
-              )
-            )
-              return
-            localStorage.removeItem(KEY)
-            localStorage.removeItem(LAST)
-            setUser(undefined)
-          }}
-        >
-          SIGN OUT
-        </button>
-      </details>
+              localStorage.removeItem(KEY)
+              localStorage.removeItem(LAST)
+              setUser(undefined)
+            }}
+          >
+            SIGN OUT
+          </button>
+        </details>
+      </div>
     </section>
   )
 }
