@@ -1,5 +1,16 @@
 let context: AudioContext | null = null
 
+export type SoundKind =
+  | 'select'
+  | 'lock'
+  | 'correct'
+  | 'wrong'
+  | 'edge'
+  | 'slash'
+  | 'clank'
+  | 'win'
+  | 'tick'
+
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   if (!context) {
@@ -10,7 +21,14 @@ function getContext(): AudioContext | null {
   return context
 }
 
-function beep(frequency: number, duration: number, type: OscillatorType, gainValue: number, delay = 0) {
+function blip(
+  frequency: number,
+  duration: number,
+  type: OscillatorType,
+  gainValue: number,
+  delay = 0,
+  slideTo?: number,
+) {
   const ctx = getContext()
   if (!ctx) return
   const start = ctx.currentTime + delay
@@ -18,8 +36,9 @@ function beep(frequency: number, duration: number, type: OscillatorType, gainVal
   const gain = ctx.createGain()
   oscillator.type = type
   oscillator.frequency.setValueAtTime(frequency, start)
+  if (slideTo) oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), start + duration)
   gain.gain.setValueAtTime(0.0001, start)
-  gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.015)
+  gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.008)
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
   oscillator.connect(gain)
   gain.connect(ctx.destination)
@@ -32,37 +51,47 @@ export async function unlockAudio(): Promise<void> {
   if (ctx && ctx.state === 'suspended') await ctx.resume()
 }
 
-export function playSound(
-  kind: 'select' | 'lock' | 'correct' | 'wrong' | 'edge' | 'win' | 'tick',
-  muted: boolean,
-): void {
+export function playSound(kind: SoundKind, muted: boolean): void {
   if (muted) return
   void unlockAudio()
   switch (kind) {
     case 'select':
-      beep(520, 0.06, 'triangle', 0.04)
+      blip(660, 0.05, 'square', 0.05)
       break
     case 'lock':
-      beep(280, 0.08, 'square', 0.03)
+      blip(220, 0.07, 'square', 0.04)
       break
     case 'correct':
-      beep(523, 0.09, 'sine', 0.05)
-      beep(784, 0.12, 'sine', 0.05, 0.08)
+      blip(523, 0.07, 'square', 0.05)
+      blip(659, 0.07, 'square', 0.05, 0.07)
+      blip(784, 0.1, 'square', 0.055, 0.14)
+      blip(1046, 0.12, 'triangle', 0.04, 0.22)
       break
     case 'wrong':
-      beep(196, 0.16, 'sawtooth', 0.035)
+      blip(196, 0.12, 'square', 0.05, 0, 110)
+      blip(98, 0.16, 'square', 0.04, 0.1, 70)
       break
     case 'edge':
-      beep(440, 0.07, 'triangle', 0.04)
-      beep(660, 0.1, 'triangle', 0.04, 0.07)
+      blip(392, 0.05, 'square', 0.045)
+      blip(523, 0.08, 'square', 0.045, 0.05)
+      break
+    case 'slash':
+      blip(880, 0.05, 'square', 0.05, 0, 220)
+      blip(440, 0.08, 'square', 0.04, 0.05, 140)
+      break
+    case 'clank':
+      blip(140, 0.06, 'square', 0.05)
+      blip(90, 0.08, 'triangle', 0.04, 0.05)
+      blip(180, 0.05, 'square', 0.035, 0.1)
       break
     case 'win':
-      beep(523, 0.1, 'sine', 0.05)
-      beep(659, 0.1, 'sine', 0.05, 0.1)
-      beep(784, 0.16, 'sine', 0.05, 0.2)
+      blip(523, 0.08, 'square', 0.05)
+      blip(659, 0.08, 'square', 0.05, 0.08)
+      blip(784, 0.08, 'square', 0.05, 0.16)
+      blip(1046, 0.16, 'square', 0.055, 0.24)
       break
     case 'tick':
-      beep(880, 0.03, 'square', 0.015)
+      blip(980, 0.03, 'square', 0.02)
       break
   }
 }

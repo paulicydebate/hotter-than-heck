@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#070b16"/>
-  <polygon points="8,48 24,16 40,48" fill="#6366f1"/>
-  <polygon points="28,48 44,20 58,48" fill="#818cf8"/>
-  <text x="32" y="40" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="800" fill="#eef2ff">99</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#140c0c"/>
+  <rect x="4" y="2" width="2" height="2" fill="#f5d24a"/>
+  <rect x="10" y="2" width="2" height="2" fill="#f5d24a"/>
+  <rect x="3" y="4" width="10" height="8" fill="#e23b2f"/>
+  <rect x="5" y="6" width="2" height="2" fill="#1a0a08"/>
+  <rect x="9" y="6" width="2" height="2" fill="#1a0a08"/>
+  <rect x="6" y="9" width="4" height="1" fill="#9e1f1a"/>
+  <rect x="4" y="12" width="3" height="2" fill="#9e1f1a"/>
+  <rect x="9" y="12" width="3" height="2" fill="#9e1f1a"/>
 </svg>

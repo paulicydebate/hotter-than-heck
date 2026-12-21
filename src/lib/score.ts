@@ -1,7 +1,7 @@
 /**
- * Shared speed-weighted scoring for every 99Percent mode.
+ * Shared speed-weighted scoring for every Hotter Than Heck mode.
  *
- * Daily Ladder, Endless, Category Dailies, and the future 1v1 / 1 vs 100
+ * Daily Descent, Endless, Category Dailies, and the future 1v1 / 1 vs 100
  * modes must all call `scoreQuestion`. Do not fork this formula in UI code.
  *
  * Wrong answers and timeouts score 0.

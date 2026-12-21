@@ -9,20 +9,20 @@ export type BadgeDef = {
 }
 
 export const BADGES: BadgeDef[] = [
-  { id: 'first-ladder', name: 'First Ladder', description: 'Finish your first Daily Ladder.', icon: '①' },
-  { id: 'flawless-12', name: 'Flawless 12', description: 'Clear all 12 rungs of a Daily Ladder.', icon: '12' },
-  { id: 'no-edges', name: 'No Edges Used', description: 'Finish a Daily Ladder without using an Edge.', icon: '∅' },
-  { id: 'speed-demon', name: 'Speed Demon', description: 'Average under 8 seconds on a finished Daily Ladder.', icon: '»' },
-  { id: 'streak-3', name: '3-Day Streak', description: 'Play the Daily Ladder three days in a row.', icon: '3' },
+  { id: 'first-ladder', name: 'First Descent', description: 'Finish your first Daily Descent.', icon: '1' },
+  { id: 'flawless-12', name: 'Flawless 12', description: 'Clear all 12 levels of a Daily Descent.', icon: '12' },
+  { id: 'no-edges', name: 'No Edges Used', description: 'Finish a Daily Descent without using an Edge.', icon: '0' },
+  { id: 'speed-demon', name: 'Speed Demon', description: 'Average under 8 seconds on a finished Daily Descent.', icon: '>>' },
+  { id: 'streak-3', name: '3-Day Streak', description: 'Play the Daily Descent three days in a row.', icon: '3' },
   { id: 'niche-specialist', name: 'Niche Specialist', description: 'Complete five different category dailies.', icon: '◈' },
   { id: 'comeback-kid', name: 'Comeback Kid', description: 'Miss, then recover with Double Dip.', icon: '↺' },
-  { id: 'halfway', name: 'Halfway Up', description: 'Reach rung 6 on any ladder.', icon: '6' },
-  { id: 'final-boss', name: 'Final Boss', description: 'Reach the 12th rung of a Daily Ladder.', icon: '♛' },
+  { id: 'halfway', name: 'Halfway Down', description: 'Reach level 6 on any descent.', icon: '6' },
+  { id: 'final-boss', name: 'Magma Core', description: 'Reach the 12th level of a Daily Descent.', icon: 'C' },
   { id: 'category-perfect', name: 'Perfect Five', description: 'Go 5/5 on a category daily.', icon: '★' },
   { id: 'practice-50', name: 'Practice 50', description: 'Answer 50 questions in Sudden Death Endless.', icon: '∞' },
   { id: 'the-one', name: 'The One', description: 'Reach the Top 1% rank tier.', icon: '1%' },
   { id: 'all-edges', name: 'Full Kit', description: 'Use all three Edges in a single run.', icon: '3×' },
-  { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Ladders.', icon: '7' },
+  { id: 'daily-devotee', name: 'Daily Devotee', description: 'Finish seven Daily Descents.', icon: '7' },
 ]
 
 export function evaluateBadges(profile: Profile, run?: RunState): BadgeId[] {

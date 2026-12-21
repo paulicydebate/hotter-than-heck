@@ -3,6 +3,7 @@ import { playSound, unlockAudio } from './lib/audio'
 import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
 import { ONE_VS_X_EDGES, SOLO_EDGES } from './lib/edges'
+import { descentLevel } from './lib/heck'
 import { commitFinishedRun } from './lib/progress'
 import { formatCountdown, msUntilUtcMidnight, utcDateKey } from './lib/rng'
 import {
@@ -33,7 +34,8 @@ import {
   applyDouble,
   applySwap,
 } from './game/engine'
-import { LowPolyBackdrop } from './ui/LowPolyBackdrop'
+import { CavernScene, type ImpMood } from './ui/CavernScene'
+import { CornerCutterIcon, DoubleDipIcon, SwapIcon } from './ui/pixel/EdgeIcons'
 
 type View = 'home' | 'categories' | 'arena' | 'profile' | 'play' | 'summary'
 
@@ -118,8 +120,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const intensity = run ? (run.index + (run.phase === 'reveal' ? 1 : 0)) / Math.max(1, run.questions.length) : dailyDone ? 0.4 : 0.15
-
   function persistProfile(next: Profile) {
     setProfile(next)
   }
@@ -134,7 +134,7 @@ export default function App() {
     const questions = buildDailyLadder(dateKey)
     const created = createRun({
       mode: 'daily',
-      title: "Today's Daily Ladder",
+      title: 'Daily Descent',
       dateKey,
       questions,
       reserve: dailySwapReserve(dateKey, questions),
@@ -212,6 +212,7 @@ export default function App() {
 
   function handleContinue() {
     if (!run || run.phase !== 'reveal') return
+    playSound('clank', profile.muted)
     const next = advanceAfterReveal(run)
     if (next.phase === 'ended') settleRun(next)
     else setRun(next)
@@ -253,23 +254,22 @@ export default function App() {
   }
 
   const playing = view === 'play' && run && run.phase !== 'ended'
+  const sceneLevel = playing && run
+    ? descentLevel(run.mode, run.index, run.questions.length)
+    : 1
 
   return (
     <div className="app-shell">
-      <LowPolyBackdrop intensity={intensity} />
       <div className={`app-content ${playing ? 'playing' : ''}`}>
         {!playing && (
           <header className="topbar">
-            <div className="brand">
-              <div className="brand-mark">99<span>%</span></div>
-              <div className="brand-sub">Percent</div>
-            </div>
+            <div className="brand-logo">HOTTER <span>THAN</span> HECK</div>
             <button
               className="icon-btn"
               aria-label={profile.muted ? 'Unmute sounds' : 'Mute sounds'}
               onClick={() => persistProfile({ ...profile, muted: !profile.muted })}
             >
-              {profile.muted ? '🔇' : '🔊'}
+              {profile.muted ? 'OFF' : 'SFX'}
             </button>
           </header>
         )}
@@ -281,6 +281,7 @@ export default function App() {
             dateKey={dateKey}
             countdown={formatCountdown(msUntilUtcMidnight(new Date(now)))}
             rankName={rank.name}
+            sceneLevel={sceneLevel}
             onDaily={startDaily}
             onEndless={startEndless}
             onResume={() => setView('play')}
@@ -319,7 +320,7 @@ export default function App() {
             onChoice={handleChoice}
             onContinue={handleContinue}
             onCorner={() => {
-              playSound('edge', profile.muted)
+              playSound('slash', profile.muted)
               setRun(applyCornerCutter(run))
             }}
             onDouble={() => {
@@ -355,10 +356,10 @@ export default function App() {
       {!playing && (
         <nav className="bottom-nav" aria-label="Primary">
           {[
-            ['home', 'Play'],
-            ['categories', 'Categories'],
-            ['arena', 'Arena'],
-            ['profile', 'You'],
+            ['home', 'PLAY'],
+            ['categories', 'CATS'],
+            ['arena', 'ARENA'],
+            ['profile', 'YOU'],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -392,6 +393,7 @@ function HomeView(props: {
   dateKey: string
   countdown: string
   rankName: string
+  sceneLevel: number
   onDaily: () => void
   onEndless: () => void
   onResume: () => void
@@ -399,37 +401,48 @@ function HomeView(props: {
 }) {
   const result = props.profile.dailyResults[props.dateKey]
   return (
-    <div className="hero">
-      <p className="muted">Daily ladder · {props.dateKey} UTC</p>
-      <h1>Climb today&apos;s 12. See how rare you are.</h1>
-      <p>
-        Same questions for everyone until midnight UTC. Play all 12 even after a miss. Edges once per run.
-      </p>
-      <div className="hero-actions">
-        {props.hasActive ? (
-          <button className="primary-btn" onClick={props.onResume}>Resume run</button>
-        ) : (
-          <button className="primary-btn" onClick={props.onDaily}>
-            {props.dailyDone ? "View today's result" : "Play Today's Daily Ladder"}
-          </button>
-        )}
-        <button className="secondary-btn" onClick={props.onEndless}>Sudden Death Endless</button>
-      </div>
-      {result && (
-        <div className="panel">
-          <strong>Today: {result.score.toLocaleString()} pts · {correctCount(result.answers)}/12 correct</strong>
-          <p className="muted">Next ladder in {props.countdown}</p>
+    <div>
+      <CavernScene level={props.sceneLevel} compact showHud />
+      <div className="hero">
+        <p className="muted">Daily Descent · {props.dateKey} UTC</p>
+        <h1>DROP THROUGH 12 LEVELS OF HECK.</h1>
+        <p>
+          Same questions for everyone until midnight UTC. Play all 12 even after a miss. Edges once per run.
+        </p>
+        <div className="hero-actions">
+          {props.hasActive ? (
+            <button className="primary-btn" onClick={props.onResume}>RESUME RUN</button>
+          ) : (
+            <button className="primary-btn" onClick={props.onDaily}>
+              {props.dailyDone ? "VIEW TODAY'S DESCENT" : "PLAY DAILY DESCENT"}
+            </button>
+          )}
+          <button className="secondary-btn" onClick={props.onEndless}>SUDDEN DEATH ENDLESS</button>
         </div>
-      )}
-      {!result && <p className="muted">Resets in {props.countdown}</p>}
-      <div className="stat-grid">
-        <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
-        <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
-        <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
-        <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
+        {result && (
+          <div className="panel">
+            <strong>Today: {result.score.toLocaleString()} pts · {correctCount(result.answers)}/12 correct</strong>
+            <p className="muted">Next descent in {props.countdown}</p>
+          </div>
+        )}
+        {!result && <p className="muted">Resets in {props.countdown}</p>}
+        <div className="stat-grid">
+          <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
+          <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
+          <div className="stat-card"><span>Rank</span><strong>{props.rankName}</strong></div>
+          <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
+        </div>
       </div>
     </div>
   )
+}
+
+function impMood(run: RunState, descending: boolean): ImpMood {
+  if (descending) return 'descend'
+  if (run.phase === 'reveal' && run.lastOutcome === 'correct') return 'happy'
+  if (run.phase === 'reveal' && (run.lastOutcome === 'wrong' || run.lastOutcome === 'timeout')) return 'singed'
+  if (run.phase === 'answering' && run.remainingMs <= 6000) return 'tense'
+  return 'idle'
 }
 
 function GameView(props: {
@@ -443,152 +456,155 @@ function GameView(props: {
   onDouble: () => void
   onSwap: () => void
 }) {
-  const corner = SOLO_EDGES.find((edge) => edge.id === 'corner')!
-  const double = SOLO_EDGES.find((edge) => edge.id === 'double')!
-  const swap = SOLO_EDGES.find((edge) => edge.id === 'swap')!
   const question = currentQuestion(props.run)
   const total = props.run.questions.length
   const seconds = Math.ceil(props.run.remainingMs / 1000)
   const width = `${(props.run.remainingMs / props.run.questionDurationMs) * 100}%`
+  const level = descentLevel(props.run.mode, props.run.index, total)
+  const [descending, setDescending] = useState(false)
+  const lastIndex = useRef(props.run.index)
+
+  useEffect(() => {
+    if (props.run.index === lastIndex.current) return
+    lastIndex.current = props.run.index
+    setDescending(true)
+    const id = window.setTimeout(() => setDescending(false), 540)
+    return () => window.clearTimeout(id)
+  }, [props.run.index])
 
   return (
     <div>
-      <div className="game-header">
-        <button className="ghost-btn" onClick={props.onQuit}>Leave</button>
-        <div className="hud-center">
-          <strong>{props.run.title}</strong>
-          <div className="muted">Rung {props.run.index + 1}/{total} · {seconds}s</div>
-          <div className="hud-stake">Max {maxPointsForTier(question.difficulty).toLocaleString()} pts</div>
-        </div>
-        <div className="hud-score" aria-live="polite">
-          <span>Score</span>
-          <strong>{props.run.score.toLocaleString()}</strong>
-        </div>
-        <button className="icon-btn" onClick={props.onMute} aria-label="Toggle sound">{props.muted ? '🔇' : '🔊'}</button>
+      <div className="play-top">
+        <button className="ghost-btn" onClick={props.onQuit}>LEAVE</button>
+        <button className="icon-btn" onClick={props.onMute} aria-label="Toggle sound">{props.muted ? 'OFF' : 'SFX'}</button>
+        <div className="brand-logo">HOTTER <span>THAN</span> HECK</div>
       </div>
+      <CavernScene
+        level={level}
+        mood={impMood(props.run, descending)}
+        showHud
+        score={props.run.score}
+        maxPoints={maxPointsForTier(question.difficulty)}
+      />
       <div className="timer-wrap">
-        <div className={`timer-bar ${seconds <= 8 ? 'warn' : ''}`} style={{ width }} />
+        <div className={`timer-bar ${seconds <= 6 ? 'warn' : ''}`} style={{ width }} />
       </div>
-      <div className="game-layout">
-        <div className="ladder" aria-label="Ladder progress">
-          {props.run.questions.map((item, index) => {
-            const answer = props.run.answers[index]
-            const state = answer ? (answer.correct ? 'done' : 'fail') : index === props.run.index ? 'current' : ''
-            return <div key={`${item.id}-${index}`} className={`rung ${state}`} title={`Rung ${index + 1}`} />
-          })}
+      <div className="ladder" aria-label="Descent progress">
+        {props.run.questions.map((item, index) => {
+          const answer = props.run.answers[index]
+          const state = answer ? (answer.correct ? 'done' : 'fail') : index === props.run.index ? 'current' : ''
+          return <div key={`${item.id}-${index}`} className={`rung ${state}`} title={`Level ${index + 1}`} />
+        })}
+      </div>
+      <section className="question-card">
+        <div className="kicker">
+          <span className="pill">LVL {level}/{total}</span>
+          <span className="pill worth-pill">MAX {maxPointsForTier(question.difficulty).toLocaleString()}</span>
+          <span className="pill">{question.categoryPath.join(' · ')}</span>
+          <span className="pill">{seconds}s</span>
         </div>
-        <div>
-          <section className="panel question-card">
-            <div className="kicker">
-              <span className="pill">Tier {question.difficulty}</span>
-              <span className="pill worth-pill">Worth {maxPointsForTier(question.difficulty).toLocaleString()}</span>
-              <span className="pill">{question.categoryPath.join(' · ')}</span>
-              <span className="pill">{props.run.score.toLocaleString()} pts</span>
-            </div>
-            <h2>{question.prompt}</h2>
-            <div
-              className={`choice-grid ${props.run.cornerCutActive ? 'corner-cut' : ''}`}
-              data-cut={props.run.cornerCutActive ? props.run.eliminated.join('-') : undefined}
+        <h2>{question.prompt}</h2>
+      </section>
+      <div
+        className={`choice-grid ${props.run.cornerCutActive ? 'corner-cut' : ''}`}
+        data-cut={props.run.cornerCutActive ? props.run.eliminated.join('-') : undefined}
+      >
+        {question.choices.map((choice, index) => {
+          const eliminated = props.run.eliminated.includes(index)
+          const missed = props.run.firstMissIndex === index
+          const selected = props.run.selectedIndex === index
+          const reveal = props.run.phase === 'reveal'
+          const isCorrect = index === question.correctIndex
+          const className = [
+            'choice',
+            `choice-${LETTERS[index].toLowerCase()}`,
+            selected ? 'selected' : '',
+            props.run.phase === 'locked' && selected ? 'locked' : '',
+            reveal && isCorrect ? 'correct' : '',
+            reveal && selected && !isCorrect ? 'wrong' : '',
+            missed ? 'missed' : '',
+            eliminated ? 'eliminated' : '',
+            eliminated && props.run.cornerCutActive ? 'cut' : '',
+          ].join(' ')
+          return (
+            <button
+              key={`${question.id}-${index}`}
+              className={className}
+              disabled={eliminated || missed || props.run.phase !== 'answering'}
+              onClick={() => props.onChoice(index)}
+              aria-label={`${LETTERS[index]}. ${choice}`}
             >
-              {question.choices.map((choice, index) => {
-                const eliminated = props.run.eliminated.includes(index)
-                const missed = props.run.firstMissIndex === index
-                const selected = props.run.selectedIndex === index
-                const reveal = props.run.phase === 'reveal'
-                const isCorrect = index === question.correctIndex
-                const className = [
-                  'choice',
-                  `choice-${LETTERS[index].toLowerCase()}`,
-                  selected ? 'selected' : '',
-                  props.run.phase === 'locked' && selected ? 'locked' : '',
-                  reveal && isCorrect ? 'correct' : '',
-                  reveal && selected && !isCorrect ? 'wrong' : '',
-                  missed ? 'missed' : '',
-                  eliminated ? 'eliminated' : '',
-                  eliminated && props.run.cornerCutActive ? 'cut' : '',
-                ].join(' ')
-                return (
-                  <button
-                    key={`${question.id}-${index}`}
-                    className={className}
-                    disabled={eliminated || missed || props.run.phase !== 'answering'}
-                    onClick={() => props.onChoice(index)}
-                    aria-label={`${LETTERS[index]}. ${choice}`}
-                  >
-                    <span className="letter">{LETTERS[index]}</span>
-                    <span>{choice}</span>
-                  </button>
-                )
-              })}
-            </div>
-            {props.run.cornerCutActive && props.run.phase === 'answering' && (
-              <p className="cut-note">Corner Cutter removed the opposite diagonal.</p>
-            )}
-          </section>
+              <span className="letter">{LETTERS[index]}</span>
+              <span>{choice}</span>
+            </button>
+          )
+        })}
+      </div>
+      {props.run.cornerCutActive && props.run.phase === 'answering' && (
+        <p className="cut-note">Corner Cutter removed the opposite diagonal.</p>
+      )}
 
-          {props.run.lastOutcome === 'dip' && props.run.phase === 'answering' && (
-            <div className="panel reveal-card">
-              <strong>Double Dip saved you.</strong>
-              <p className="muted">One guess left on this question.</p>
+      {props.run.lastOutcome === 'dip' && props.run.phase === 'answering' && (
+        <div className="panel reveal-card">
+          <strong>DOUBLE DIP SAVED YOU.</strong>
+          <p className="muted">One guess left on this question.</p>
+        </div>
+      )}
+
+      {props.run.phase === 'reveal' && (
+        <div className={`panel reveal-card ${props.run.lastOutcome === 'correct' ? 'good' : 'bad'}`}>
+          <strong>
+            {props.run.lastOutcome === 'correct' ? 'CORRECT' : props.run.lastOutcome === 'timeout' ? 'TIME EXPIRED' : 'SINGED'}
+          </strong>
+          {props.run.lastBreakdown && (
+            <div className="score-pop">
+              <span>{formatResponseTime(props.run.lastBreakdown.responseMs)}</span>
+              <strong>{formatPoints(props.run.lastBreakdown.points, true)}</strong>
             </div>
           )}
-
-          {props.run.phase === 'reveal' && (
-            <div className={`panel reveal-card ${props.run.lastOutcome === 'correct' ? 'good' : 'bad'}`}>
-              <strong>
-                {props.run.lastOutcome === 'correct' ? 'Correct' : props.run.lastOutcome === 'timeout' ? 'Time expired' : 'Not this time'}
-              </strong>
-              {props.run.lastBreakdown && (
-                <div className="score-pop">
-                  <span>{formatResponseTime(props.run.lastBreakdown.responseMs)}</span>
-                  <strong>{formatPoints(props.run.lastBreakdown.points, true)}</strong>
-                </div>
-              )}
-              {props.run.lastBreakdown?.correct && (
-                <p className="muted">
-                  Base {props.run.lastBreakdown.base.toLocaleString()} + speed {props.run.lastBreakdown.speedBonus.toLocaleString()}
-                  {' · '}tier max {maxPointsForTier(question.difficulty).toLocaleString()}
-                </p>
-              )}
-              <p className="muted">{question.explanation}</p>
-              <div style={{ marginTop: 12 }}>
-                <button className="primary-btn" onClick={props.onContinue}>
-                  {props.run.endedReason ? 'See results' : 'Next rung'}
-                </button>
-              </div>
-            </div>
+          {props.run.lastBreakdown?.correct && (
+            <p className="muted">
+              Base {props.run.lastBreakdown.base.toLocaleString()} + speed {props.run.lastBreakdown.speedBonus.toLocaleString()}
+              {' · '}max {maxPointsForTier(question.difficulty).toLocaleString()}
+            </p>
           )}
-
-          <div className="edges" aria-label="Edges">
-            <button
-              className={`edge ${props.run.edgesUsed.corner ? 'used' : ''}`}
-              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.corner}
-              onClick={props.onCorner}
-              title={corner.description}
-            >
-              {corner.name}
-              <small>Cut opposite diagonal</small>
-            </button>
-            <button
-              className={`edge ${props.run.edgesUsed.double ? 'used' : ''} ${props.run.doubleDipArmed ? 'armed' : ''}`}
-              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.double}
-              onClick={props.onDouble}
-              title={double.description}
-            >
-              {double.name}
-              <small>Two guesses</small>
-            </button>
-            <button
-              className={`edge ${props.run.edgesUsed.swap ? 'used' : ''}`}
-              disabled={props.run.phase !== 'answering' || props.run.edgesUsed.swap}
-              onClick={props.onSwap}
-              title={swap.description}
-            >
-              {swap.name}
-              <small>Same tier</small>
+          <p className="muted">{question.explanation}</p>
+          <div style={{ marginTop: 12 }}>
+            <button className="primary-btn" onClick={props.onContinue}>
+              {props.run.endedReason ? 'SEE RESULTS' : 'DEEPER!'}
             </button>
           </div>
         </div>
+      )}
+
+      <div className="edges" aria-label="Edges">
+        <button
+          className={`edge ${props.run.edgesUsed.corner ? 'used' : ''}`}
+          disabled={props.run.phase !== 'answering' || props.run.edgesUsed.corner}
+          onClick={props.onCorner}
+          title={SOLO_EDGES[0].description}
+        >
+          CORNER CUTTER
+          <CornerCutterIcon />
+        </button>
+        <button
+          className={`edge ${props.run.edgesUsed.double ? 'used' : ''} ${props.run.doubleDipArmed ? 'armed' : ''}`}
+          disabled={props.run.phase !== 'answering' || props.run.edgesUsed.double}
+          onClick={props.onDouble}
+          title={SOLO_EDGES[1].description}
+        >
+          DOUBLE DIP
+          <DoubleDipIcon />
+        </button>
+        <button
+          className={`edge ${props.run.edgesUsed.swap ? 'used' : ''}`}
+          disabled={props.run.phase !== 'answering' || props.run.edgesUsed.swap}
+          onClick={props.onSwap}
+          title={SOLO_EDGES[2].description}
+        >
+          SWAP
+          <SwapIcon />
+        </button>
       </div>
     </div>
   )
@@ -613,34 +629,41 @@ function SummaryView(props: {
   const percentile = mode === 'daily' ? ladderPercentile(correct, 12) : null
 
   return (
-    <div className="summary-card">
-      <p className="muted">{props.run?.title ?? "Today's Daily Ladder"}</p>
-      <div className="summary-score">
-        <span>Total points</span>
-        <strong>{score.toLocaleString()}</strong>
+    <div>
+      <CavernScene
+        level={mode === 'daily' ? 12 : Math.max(1, Math.min(12, answers.length || 1))}
+        compact
+        mood={correct === total ? 'happy' : 'idle'}
+      />
+      <div className="summary-card">
+        <p className="muted">{props.run?.title ?? 'Daily Descent'}</p>
+        <div className="summary-score">
+          <span>Total points</span>
+          <strong>{score.toLocaleString()}</strong>
+        </div>
+        <h1 style={{ margin: '8px 0 12px' }}>
+          {correct}/{total} CORRECT
+        </h1>
+        <p className="muted">
+          {percentile !== null
+            ? `Estimated descent rarity ${percentile}th percentile`
+            : mode === 'category'
+              ? 'Category daily complete'
+              : 'Sudden Death Endless complete'}
+        </p>
+        <div className="stat-grid" style={{ margin: '16px 0' }}>
+          <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
+          <div className="stat-card"><span>Best streak</span><strong>{props.profile.stats.bestStreak}</strong></div>
+          <div className="stat-card"><span>Rank</span><strong>{rankForXp(props.profile.stats.xp).name}</strong></div>
+          <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
+        </div>
+        <div className="share-box">{props.shareText}</div>
+        <div className="hero-actions" style={{ marginTop: 14 }}>
+          <button className="primary-btn" onClick={props.onCopy}>{props.copied ? 'COPIED' : 'COPY SHARE GRID'}</button>
+          <button className="secondary-btn" onClick={props.onEndless}>SUDDEN DEATH ENDLESS</button>
+        </div>
+        <button className="ghost-btn" style={{ marginTop: 10 }} onClick={props.onHome}>BACK TO HECK</button>
       </div>
-      <h1 style={{ fontSize: 32, letterSpacing: '-0.05em', margin: '8px 0 12px' }}>
-        {correct}/{total} correct
-      </h1>
-      <p className="muted">
-        {percentile !== null
-          ? `Estimated ladder rarity ${percentile}th percentile`
-          : mode === 'category'
-            ? 'Category daily complete'
-            : 'Sudden Death Endless complete'}
-      </p>
-      <div className="stat-grid" style={{ margin: '16px 0' }}>
-        <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
-        <div className="stat-card"><span>Best streak</span><strong>{props.profile.stats.bestStreak}</strong></div>
-        <div className="stat-card"><span>Rank</span><strong>{rankForXp(props.profile.stats.xp).name}</strong></div>
-        <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
-      </div>
-      <div className="share-box">{props.shareText}</div>
-      <div className="hero-actions" style={{ marginTop: 14 }}>
-        <button className="primary-btn" onClick={props.onCopy}>{props.copied ? 'Copied' : 'Copy shareable result'}</button>
-        <button className="secondary-btn" onClick={props.onEndless}>Keep climbing in Sudden Death Endless</button>
-      </div>
-      <button className="ghost-btn" style={{ marginTop: 10 }} onClick={props.onHome}>Back to home</button>
     </div>
   )
 }
@@ -659,13 +682,14 @@ function CategoriesView(props: {
 
   return (
     <div>
+      <CavernScene level={3} compact />
       <div className="hero" style={{ marginBottom: 14 }}>
-        <p className="muted">Category dailies</p>
-        <h1>Pick a branch. Climb five.</h1>
+        <p className="muted">Category descents</p>
+        <h1>PICK A BRANCH. DROP FIVE.</h1>
         <p>Parent categories draw from every question underneath. Sub-categories stay niche.</p>
         {focus && (
           <button className="ghost-btn" onClick={() => props.onFocus(focus.parentId)}>
-            {focus.parentId ? 'Back' : 'All categories'}
+            {focus.parentId ? 'BACK' : 'ALL CATEGORIES'}
           </button>
         )}
       </div>
@@ -687,21 +711,21 @@ function CategoriesView(props: {
           const pct = childMastery.answered === 0 ? 0 : Math.round((childMastery.correct / childMastery.answered) * 100)
           const nested = childCategories(category.id)
           return (
-            <div className="category-card" key={category.id} style={{ borderColor: `${category.accentColor}55` }}>
+            <div className="category-card" key={category.id}>
               <div className="kicker">
-                <span className="pill" style={{ color: category.accentColor }}>{pool.length} questions</span>
+                <span className="pill">{pool.length} questions</span>
                 {done && <span className="pill">Done today · {done.correctCount}/{done.total}</span>}
               </div>
               <h3>{category.name}</h3>
               <p className="muted">{category.description}</p>
-              <div className="progress-line"><i style={{ width: `${pct}%`, background: category.accentColor }} /></div>
+              <div className="progress-line"><i style={{ width: `${pct}%` }} /></div>
               <p className="muted" style={{ marginTop: 8 }}>Mastery {pct}%</p>
               <div className="hero-actions" style={{ marginTop: 12 }}>
                 <button className="primary-btn" onClick={() => props.onPlay(category.id)}>
-                  {done ? 'Completed today' : 'Play daily'}
+                  {done ? 'COMPLETED TODAY' : 'PLAY DAILY'}
                 </button>
                 {nested.length > 0 && (
-                  <button className="secondary-btn" onClick={() => props.onFocus(category.id)}>Open branch</button>
+                  <button className="secondary-btn" onClick={() => props.onFocus(category.id)}>OPEN BRANCH</button>
                 )}
               </div>
             </div>
@@ -721,9 +745,10 @@ function ProfileView(props: {
 }) {
   return (
     <div>
+      <CavernScene level={2} compact />
       <div className="hero" style={{ marginBottom: 14 }}>
-        <p className="muted">Profile</p>
-        <h1>{props.profile.displayName || 'Anonymous climber'}</h1>
+        <p className="muted">Imp card</p>
+        <h1>{props.profile.displayName || 'ANONYMOUS IMP'}</h1>
         <input
           className="name-input"
           placeholder="Optional display name"
@@ -746,7 +771,7 @@ function ProfileView(props: {
           {props.nextRankXp - props.profile.stats.xp} XP to {props.nextRankName}
         </p>
       )}
-      <h2 style={{ margin: '18px 0 10px' }}>Badges</h2>
+      <h2 style={{ margin: '18px 0 10px', fontFamily: '"Press Start 2P", monospace', fontSize: 12 }}>BADGES</h2>
       <div className="badge-grid">
         {BADGES.map((badge) => {
           const unlocked = props.profile.badges.includes(badge.id)
@@ -765,28 +790,31 @@ function ProfileView(props: {
 
 function ArenaView({ elo, rankName }: { elo: number; rankName: string }) {
   return (
-    <div className="hero">
-      <p className="muted">Coming in v2</p>
-      <h1>Real players only.</h1>
-      <p>
-        Head-to-Head and 1 vs 100 Live will use your career Elo. Lobbies stay empty until real people sit down.
-        No bots, no filler opponents.
-      </p>
-      <div className="preview-card">
-        <h3>Head-to-Head</h3>
-        <p className="muted">Two players, same ladder slice, Elo updates after the match. Your preview rating is {elo} · {rankName}.</p>
-        <p className="muted" style={{ marginTop: 8 }}>Solo Edges stay available: Corner Cutter, Double Dip, and Swap Question.</p>
-      </div>
-      <div className="preview-card">
-        <h3>1 vs 100 Live</h3>
-        <p className="muted">Scheduled elimination lobbies with a full field of real players. If a seat is empty, it stays empty. 1 vs X adds three signature Edges.</p>
-        <div className="edge-preview-grid">
-          {ONE_VS_X_EDGES.map((edge) => (
-            <div className="edge-preview" key={edge.id}>
-              <strong>{edge.name}</strong>
-              <p className="muted">{edge.description}</p>
-            </div>
-          ))}
+    <div>
+      <CavernScene level={9} compact />
+      <div className="hero">
+        <p className="muted">Coming in v2</p>
+        <h1>REAL PLAYERS ONLY.</h1>
+        <p>
+          Head-to-Head and 1 vs 100 Live will use your career Elo. Lobbies stay empty until real people sit down.
+          No bots, no filler opponents.
+        </p>
+        <div className="preview-card">
+          <h3>Head-to-Head</h3>
+          <p className="muted">Two players, same descent slice, Elo updates after the match. Your preview rating is {elo} · {rankName}.</p>
+          <p className="muted" style={{ marginTop: 8 }}>Solo Edges stay available: Corner Cutter, Double Dip, and Swap Question.</p>
+        </div>
+        <div className="preview-card">
+          <h3>1 vs 100 Live</h3>
+          <p className="muted">Scheduled elimination lobbies with a full field of real players. If a seat is empty, it stays empty. 1 vs X adds three signature Edges.</p>
+          <div className="edge-preview-grid">
+            {ONE_VS_X_EDGES.map((edge) => (
+              <div className="edge-preview" key={edge.id}>
+                <strong>{edge.name}</strong>
+                <p className="muted">{edge.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

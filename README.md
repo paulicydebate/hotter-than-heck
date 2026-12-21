@@ -1,6 +1,6 @@
-# 99Percent
+# Hotter Than Heck
 
-A modern, minimalist daily trivia ladder for the browser. Climb 12 rungs, use three Edges, and share a spoiler-free result.
+An 8-bit Daily Descent for the browser. Drop through 12 levels of trivia heat, use three Edges, and share a spoiler-free result.
 
 ## Play
 
@@ -13,7 +13,7 @@ Then open the local URL Vite prints.
 
 ## Modes in v1
 
-- **Daily Ladder**: 12 questions, same set for everyone, resets at midnight UTC. A miss scores 0 and the ladder continues.
+- **Daily Descent**: 12 questions, same set for everyone, resets at midnight UTC. A miss scores 0 and the descent continues. Each level has its own named hell scene, from The Waiting Room down to The 999° Core.
 - **Sudden Death Endless**: practice mode that ends on the first miss.
 - **Category dailies**: nested categories, 5 escalating questions per day. Misses score 0 and the set continues.
 - **Edges**: Corner Cutter, Double Dip, and Swap Question, once per run. Corner Cutter cuts the opposite diagonal on the 2×2 answer grid.
@@ -29,6 +29,8 @@ points     = correct ? base + speedBonus : 0
 ```
 
 Head-to-Head and 1 vs 100 Live are previewed only. Those modes will use real players and will not fill lobbies with bots. 1 vs X will add Crowd Call, 99 Percenter, and Quick Draw.
+
+Saved progress still lives under the existing `99percent-v1` localStorage key.
 
 ## Question bank
 
