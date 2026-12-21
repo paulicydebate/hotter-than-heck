@@ -2,21 +2,22 @@ export type HellLevel = {
   level: number
   name: string
   shortName: string
+  boss: string
 }
 
 export const HELL_LEVELS: HellLevel[] = [
-  { level: 1, name: 'The Ashen Threshold', shortName: 'ASHEN THRESHOLD' },
-  { level: 2, name: 'Bridge of the Fallen', shortName: 'BRIDGE OF THE FALLEN' },
-  { level: 3, name: 'Catacombs of the First Flame', shortName: 'FIRST FLAME CRYPT' },
-  { level: 4, name: 'The Weeping Belltower', shortName: 'WEEPING BELLTOWER' },
-  { level: 5, name: 'Caldera of the Iron Titan', shortName: 'IRON TITAN CALDERA' },
-  { level: 6, name: 'The Crimson Basilica', shortName: 'CRIMSON BASILICA' },
-  { level: 7, name: 'Mire of Cinder & Plague', shortName: 'CINDER MIRE' },
-  { level: 8, name: 'The Sundered Colosseum', shortName: 'SUNDERED COLOSSEUM' },
-  { level: 9, name: 'Forge of the Chained Colossus', shortName: 'CHAINED COLOSSUS' },
-  { level: 10, name: 'Spire of the Eclipsed Sun', shortName: 'ECLIPSED SUN' },
-  { level: 11, name: 'Throne of the Ashen Lord', shortName: 'ASHEN LORD THRONE' },
-  { level: 12, name: 'Heart of the 999° Abyss', shortName: '999° ABYSS' },
+  { level: 1, name: 'Brimstone Orchard', shortName: 'BRIMSTONE ORCHARD', boss: 'Pip' },
+  { level: 2, name: 'Styx Ferry', shortName: 'STYX FERRY', boss: 'Cap’n Claw' },
+  { level: 3, name: 'Candle Crypt', shortName: 'CANDLE CRYPT', boss: 'Wick' },
+  { level: 4, name: 'The Last Chime', shortName: 'THE LAST CHIME', boss: 'Dingbat' },
+  { level: 5, name: 'Magma Baths', shortName: 'MAGMA BATHS', boss: 'Bubbles' },
+  { level: 6, name: 'Rose Cathedral', shortName: 'ROSE CATHEDRAL', boss: 'Sister Moth' },
+  { level: 7, name: 'Hexcap Bog', shortName: 'HEXCAP BOG', boss: 'Morel' },
+  { level: 8, name: 'Bone Bowl', shortName: 'BONE BOWL', boss: 'Cerberus' },
+  { level: 9, name: 'Devil’s Bakery', shortName: 'DEVIL’S BAKERY', boss: 'Kiln' },
+  { level: 10, name: 'Eclipse Peak', shortName: 'ECLIPSE PEAK', boss: 'Luna' },
+  { level: 11, name: 'The Gilt Vault', shortName: 'THE GILT VAULT', boss: 'Taxman' },
+  { level: 12, name: 'Heart of Heck', shortName: 'HEART OF HECK', boss: 'Beelzebun' },
 ]
 
 export function clampLevel(level: number): number {
@@ -40,7 +41,7 @@ export function hellLevelFor(level: number): HellLevel {
 
 const LEVEL_TEMPS = [150, 260, 360, 450, 540, 666, 730, 790, 850, 910, 960, 999]
 
-/** Named descent temperatures from The Ashen Threshold through the 999° Abyss. */
+/** Named descent temperatures from Brimstone Orchard through the Heart of Heck. */
 export function temperatureForLevel(level: number): number {
   return LEVEL_TEMPS[clampLevel(level) - 1]
 }
