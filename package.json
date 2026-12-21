@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "postbuild": "node server/prepare-assets.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "validate-bank": "node scripts/validate-bank.mjs",
@@ -28,3 +29,4 @@
     "vite": "^8.4.3"
   }
 }
+
