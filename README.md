@@ -36,7 +36,7 @@ Saved progress still lives under the existing `99percent-v1` localStorage key.
 
 ## Question bank
 
-Questions load from [`src/data/question-bank.json`](src/data/question-bank.json). The current bank has 2,200 questions across 48 categories and subcategories. Parent categories such as Film & TV draw from every question in their subcategories.
+The question bank is a private build input. Before running the app, building, or testing, copy the private JSON to `src/data/question-bank.json` locally. This file is ignored by Git. Keep it outside public assets. A fresh checkout or CI runner requires a separate private input. Use the server-backed guest build for competitive play. Legacy browser-only builds embed the questions in client JavaScript.
 
 To hot-swap a larger bank, replace that file with the same schema and rebuild:
 
