@@ -1,3 +1,5 @@
+import { Book, Crest, Wardrobe } from './ui/Regalia'
+import { Online } from './ui/Online'
 import { Gates } from './ui/Gates'
 import { Descent } from './ui/Descent'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -5,7 +7,6 @@ import { playSound, unlockAudio } from './lib/audio'
 import { setBgmLevel, setBgmMuted, startBgm } from './lib/bgm'
 import { BADGES, badgeById } from './lib/badges'
 import { QUESTION_BANK, childCategories, getCategory, questionsForCategory } from './lib/bank'
-import { MULTIPLAYER_V2 } from './multiplayer/protocol'
 import { SOLO_EDGES } from './lib/edges'
 import { descentLevel } from './lib/heck'
 import { formatStandingMove, standingForElo } from './lib/standing'
@@ -292,7 +293,7 @@ export default function App() {
   }, [profile.bgmMuted])
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-skin={profile.skin}>
       <div className={`app-content ${playing ? 'playing' : ''}`}>
         {!playing && (
           <header className={view === 'home' ? 'topbar gate-tools' : 'topbar'}>
@@ -341,7 +342,7 @@ export default function App() {
           />
         )}
 
-        {view === 'arena' && <ArenaView elo={profile.stats.elo} rankName={rank.name} standingLabel={standing.label} />}
+        {view === 'arena' && <Online />}
 
         {view === 'profile' && (
           <ProfileView
@@ -350,6 +351,7 @@ export default function App() {
             standingLabel={standing.label}
             nextRankName={upcoming?.name ?? null}
             nextRankElo={upcoming?.minElo ?? null}
+            onSkin={(skin) => persistProfile({...profile,skin})}
             onName={(displayName) => persistProfile({ ...profile, displayName })}
           />
         )}
@@ -484,7 +486,7 @@ function HomeView(props: {
         <div className="stat-grid">
           <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
           <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
-          <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
+          <div className="stat-card rank-card"><span>Solo rank</span><Crest name={props.rankName}/><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
           <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
         </div>
       </div>
@@ -713,7 +715,7 @@ function SummaryView(props: {
         <div className="stat-grid" style={{ margin: '16px 0' }}>
           <div className="stat-card"><span>Streak</span><strong>{props.profile.stats.dailyStreak}</strong></div>
           <div className="stat-card"><span>Best streak</span><strong>{props.profile.stats.bestStreak}</strong></div>
-          <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
+          <div className="stat-card rank-card"><span>Solo rank</span><Crest name={props.rankName}/><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
           <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
         </div>
         <div className="share-box">{props.shareText}</div>
@@ -744,7 +746,7 @@ function CategoriesView(props: {
       <CavernScene level={3} compact />
       <div className="hero" style={{ marginBottom: 14 }}>
         <p className="muted">Category descents</p>
-        <h1>PICK A BRANCH. DROP FIVE.</h1>
+        <h1>THE FORBIDDEN ARCHIVES</h1>
         <p>Parent categories draw from every question underneath. Sub-categories stay niche.</p>
         {focus && (
           <button className="ghost-btn" onClick={() => props.onFocus(focus.parentId)}>
@@ -775,6 +777,7 @@ function CategoriesView(props: {
                 <span className="pill">{pool.length} questions</span>
                 {done && <span className="pill">Done today · {done.correctCount}/{done.total}</span>}
               </div>
+              <Book id={category.parentId ?? category.id}/>
               <h3>{category.name}</h3>
               <p className="muted">{category.description}</p>
               <div className="progress-line"><i style={{ width: `${pct}%` }} /></div>
@@ -801,13 +804,15 @@ function ProfileView(props: {
   standingLabel: string
   nextRankName: string | null
   nextRankElo: number | null
+  onSkin: (id:string)=>void
   onName: (name: string) => void
 }) {
   return (
     <div>
       <CavernScene level={2} compact />
       <div className="hero" style={{ marginBottom: 14 }}>
-        <p className="muted">Imp card</p>
+        <p className="muted">Imp card · Choose your colors</p>
+        <Wardrobe profile={props.profile} choose={props.onSkin}/>
         <h1>{props.profile.displayName || 'ANONYMOUS IMP'}</h1>
         <input
           className="name-input"
@@ -823,10 +828,10 @@ function ProfileView(props: {
         <div className="stat-card"><span>Accuracy</span><strong>{accuracyPercent(props.profile.stats.totalCorrect, props.profile.stats.totalAnswered)}%</strong></div>
         <div className="stat-card"><span>Best correct</span><strong>{props.profile.stats.highestRung}</strong></div>
         <div className="stat-card"><span>Career XP</span><strong>{props.profile.stats.xp}</strong></div>
-        <div className="stat-card rank-card"><span>Rank</span><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
-        <div className="stat-card"><span>Elo preview</span><strong>{props.profile.stats.elo}</strong></div>
+        <div className="stat-card rank-card"><span>Solo rank</span><Crest name={props.rankName}/><strong>{props.rankName}</strong><span className="standing-line">{props.standingLabel}</span></div>
+        <div className="stat-card"><span>Solo Elo</span><strong>{props.profile.stats.elo}</strong></div>
       </div>
-      <p className="standing-note">Global standings use a 10,000-player benchmark curve until live multiplayer launches.</p>
+      <p className="standing-note">Solo standings use a modeled population of 10,000. Arena standings use completed matches.</p>
       {props.nextRankName && props.nextRankElo !== null && (
         <p className="muted" style={{ margin: '12px 0' }}>
           {props.nextRankElo - props.profile.stats.elo} Elo to {props.nextRankName}
@@ -844,47 +849,6 @@ function ProfileView(props: {
             </div>
           )
         })}
-      </div>
-    </div>
-  )
-}
-
-function ArenaView({ elo, rankName, standingLabel }: { elo: number; rankName: string; standingLabel: string }) {
-  return (
-    <div>
-      <CavernScene level={9} compact />
-      <div className="hero">
-        <p className="muted">Preview only · Live matches unavailable</p>
-        <h1>REAL PLAYERS ONLY.</h1>
-        <div className="rank-banner">
-          <strong>{rankName}</strong>
-          <span className="standing-line">{standingLabel} of 10,000</span>
-        </div>
-        <p>
-          Both modes will use your career Elo.
-          No bots, no filler opponents.
-        </p>
-        <div className="preview-card">
-          <h3>{MULTIPLAYER_V2.headToHead.title}</h3>
-          <p className="muted">Everyone answers the same questions. Highest total score wins. Your preview rating is {elo} · {rankName}.</p>
-          <p className="muted" style={{ marginTop: 8 }}>Solo Edges stay available: Corner Cutter, Double Dip, and Swap Question.</p>
-        </div>
-        <div className="preview-card">
-          <h3>{MULTIPLAYER_V2.oneVsX.title}</h3>
-          <p className="muted">Scheduled matches only. One randomly chosen player faces 99 opponents.</p>
-          <p className="muted" style={{ marginTop: 8 }}>If the featured player misses, they’re out. The top crowd scorer takes their place. Each round also cuts the lowest scorers from the crowd. Last player standing wins.</p>
-          <div className="edge-preview-grid">
-            {MULTIPLAYER_V2.oneVsX.edges.map((edge) => (
-              <div className="edge-preview" key={edge.id}>
-                {edge.id === 'corner' && <CornerCutterIcon />}
-                {edge.id === 'crowd-call' && <svg viewBox="0 0 24 18" aria-hidden="true"><path fill="#ad98fa" d="M1 4h5v5H1zm17 0h5v5h-5zM0 11h7v5H0zm17 0h7v5h-7z"/><path fill="#ffda87" d="M9 1h6v7H9zM8 10h8v7H8z"/></svg>}
-                {edge.id === 'quick-draw' && <svg viewBox="0 0 24 18" aria-hidden="true"><path fill="#ffda87" d="M12 0h7l-5 7h5L7 18l3-8H5z"/></svg>}
-                <strong>{edge.name}</strong>
-                <p className="muted">{edge.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   )

@@ -1,0 +1,209 @@
+import { scoreQuestion, QUESTION_MS } from '../src/lib/score.ts'
+import { cornerCutterEliminations } from '../src/lib/edges.ts'
+import bank from '../src/data/question-bank.json' with { type: 'json' }
+
+export const GROUP_ROUNDS = 12
+export const CAPACITY = 100
+export const CUT = 0.15
+const tiers = Array.from({ length: 12 }, (_, i) => bank.questions.filter((q) => q.difficulty === i + 1))
+const questions = new Map(bank.questions.map((q) => [q.id, q]))
+const random = (n) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * n)
+export function check(ok, message) {
+  if (!ok) throw new RangeError(message)
+}
+export function room(code, scheduled, now) {
+  return {
+    code,
+    scheduled,
+    phase: 'lobby',
+    round: 0,
+    players: [],
+    history: [],
+    featured: null,
+    deadline: scheduled || now + 30 * 60000,
+  }
+}
+export function seat(m, person) {
+  check(m.phase === 'lobby' && m.players.length < CAPACITY, 'Lobby closed')
+  check(!m.players.some((p) => p.id === person.id), 'Already seated')
+  m.players.push({ id: person.id, name: person.name, points: 0, time: 0, used: [], out: 0 })
+}
+function draw(m, tier) {
+  const pool = tiers[tier - 1].filter((q) => !m.history.includes(q.id))
+  const q = pool[random(pool.length)]
+  m.history.push(q.id)
+  return q.id
+}
+const question = (m, p) => questions.get(p.swap || m.question)
+function nextRound(m, now) {
+  m.round++
+  m.phase = 'answer'
+  m.start = now
+  m.deadline = now + QUESTION_MS
+  m.sequence = 0
+  m.tier = Math.min(12, m.round)
+  m.question = draw(m, m.tier)
+  for (const p of m.players)
+    Object.assign(p, { answer: null, miss: null, armed: false, cut: [], swap: null, copy: null, earned: 0 })
+}
+export function start(m, now) {
+  check(m.phase === 'lobby', 'Already started')
+  if (m.scheduled) {
+    check(now >= m.scheduled, 'Wait for the scheduled start')
+    if (m.players.length !== CAPACITY) {
+      m.phase = 'cancelled'
+      return
+    }
+    m.featured = m.players[random(CAPACITY)].id
+  } else check(m.players.length >= 2, 'Invite at least one other player')
+  nextRound(m, now)
+}
+function submissions(m) {
+  return m.players.filter((p) => p.answer && !p.copy).sort((a, b) => a.answer.order - b.answer.order)
+}
+export function submit(m, id, body, now) {
+  const p = m.players.find((player) => player.id === id)
+  check(p && !p.out && m.phase === 'answer' && body.round === m.round && now < m.deadline, 'Round closed')
+  check(!p.answer && !p.copy, 'Answer already locked')
+  const q = question(m, p)
+  if (body.edge !== undefined) {
+    const e = body.edge
+    check(!p.used.includes(e), 'Already used')
+    if (e === 'corner') p.cut = cornerCutterEliminations(q.correctIndex)
+    else if (!m.scheduled && e === 'double') p.armed = true
+    else if (!m.scheduled && e === 'swap') {
+      p.swap = draw(m, m.tier)
+      p.miss = null
+      p.cut = []
+    } else if (m.scheduled && m.featured === id && (e === 'crowd-call' || e === 'quick-draw')) {
+      p.copy = e
+      p.copyAt = now
+    } else check(false, 'Unavailable Edge')
+    p.used.push(e)
+    return
+  }
+  const choice = body.choice
+  check(
+    body.question === q.id &&
+      Number.isInteger(choice) &&
+      choice >= 0 &&
+      choice < 4 &&
+      !p.cut.includes(choice) &&
+      p.miss !== choice,
+    'Invalid selection',
+  )
+  if (p.armed && choice !== q.correctIndex) {
+    p.armed = false
+    p.miss = choice
+    return
+  }
+  p.answer = { choice, at: now, order: ++m.sequence }
+}
+function resolveCopies(m) {
+  const votes = submissions(m)
+  for (const p of m.players.filter((p) => p.copy)) {
+    const others = votes.filter((v) => v.id !== p.id)
+    if (!others.length) continue
+    let first = others[0].answer
+    if (p.copy === 'crowd-call') {
+      const counts = [0, 0, 0, 0]
+      for (const v of others) counts[v.answer.choice]++
+      first = others.find((v) => counts[v.answer.choice] === Math.max(...counts)).answer
+    }
+    p.answer = { choice: first.choice, at: Math.max(first.at, p.copyAt) }
+  }
+}
+const best = (a, b) => b.points - a.points || a.time - b.time || a.id.localeCompare(b.id)
+export function standings(m) {
+  return [...m.players].sort((a, b) => (b.out || Infinity) - (a.out || Infinity) || best(a, b))
+}
+function grade(m, now) {
+  resolveCopies(m)
+  const active = m.players.filter((p) => !p.out)
+  for (const p of active) {
+    const elapsed = (p.answer?.at ?? m.deadline) - m.start
+    const correct = p.answer?.choice === question(m, p).correctIndex
+    p.earned = scoreQuestion({ tier: m.tier, correct, responseMs: elapsed }).points
+    p.points += p.earned
+    p.time += elapsed
+  }
+  if (m.scheduled) {
+    const one = active.find((p) => p.id === m.featured)
+    const crowd = active.filter((p) => p !== one).sort(best)
+    if (!one.earned) {
+      one.out = m.round
+      m.featured = crowd.shift().id
+    }
+    const count = Math.min(crowd.length, Math.ceil(CUT * crowd.length))
+    for (let i = 0; i < count; i++) crowd.pop().out = m.round
+  }
+  const done = m.scheduled ? active.filter((p) => !p.out).length === 1 : m.round === GROUP_ROUNDS
+  m.phase = done ? 'finished' : 'reveal'
+  m.deadline = now + 5000
+}
+// One transition at a time. A late alarm never shortens the next question.
+export function advance(m, now) {
+  if (now < m.deadline) return false
+  if (m.phase === 'lobby') {
+    if (m.scheduled) start(m, now)
+    else m.phase = 'cancelled'
+  } else if (m.phase === 'answer') grade(m, now)
+  else if (m.phase === 'reveal') nextRound(m, now)
+  else return false
+  return true
+}
+
+export function ratings(m, accounts) {
+  const order = standings(m)
+  return order.map((p, i) => {
+    let change = 0
+    const rating = accounts.get(p.id)
+    for (const [j, other] of order.entries()) {
+      if (i === j) continue
+      const expected = 1 / (1 + 10 ** ((accounts.get(other.id) - rating) / 400))
+      const tie = p.out === other.out && p.points === other.points && p.time === other.time
+      change += (tie ? 0.5 : i < j ? 1 : 0) - expected
+    }
+    return { id: p.id, delta: Math.round((32 * change) / (order.length - 1)) }
+  })
+}
+
+export function view(m, id, now) {
+  const p = m.players.find((player) => player.id === id)
+  check(p, 'Not seated')
+  const q = question(m, p)
+  const reveal = m.phase === 'reveal' || m.phase === 'finished'
+  const order = standings(m)
+  const first = order[0]
+  return {
+    code: m.code,
+    phase: m.phase,
+    round: m.round,
+    scheduled: m.scheduled,
+    featured: m.featured,
+    host: m.players[0]?.id === id,
+    remaining: Math.max(0, m.deadline - now),
+    players: order.map(({ id, name, points, out, delta, time }) => ({
+      id,
+      name,
+      points,
+      out,
+      delta,
+      winner: m.phase === 'finished' && !out && points === first.points && time === first.time,
+    })),
+    me: {
+      out: p.out,
+      cut: p.cut,
+      armed: p.armed,
+      used: p.used,
+      miss: p.miss,
+      choice: p.answer?.choice,
+      copy: p.copy,
+      earned: p.earned,
+    },
+    question:
+      q && (!p.out || reveal)
+        ? { id: q.id, prompt: q.prompt, choices: q.choices, correct: reveal ? q.correctIndex : undefined }
+        : undefined,
+  }
+}

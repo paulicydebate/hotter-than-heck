@@ -694,3 +694,20 @@ button:focus-visible { outline: 3px solid #aaf5ff; outline-offset: 2px; }
 .nav-btn svg { display:block; margin:0 auto 5px; width:18px; height:16px; }
 .preview-card h3 { color:var(--gold); margin-bottom:6px; }
 .preview-card .edge-preview { border-color:#745783; }
+.online { overflow-wrap:anywhere; margin-bottom:10px; }
+.online button:disabled { opacity:.55; cursor:default; }
+.online .score-row,.room-entry { display:flex; justify-content:space-between; gap:8px; }
+.online .name-input { min-width:0; }
+.online h3,.online summary,.online .arena-note { color:var(--gold); }
+.online details button,.online code { display:block; width:100%; margin:12px 0; }
+.online summary { cursor:pointer; padding:12px 0; }
+.online .choice-grid { margin:0; }
+.book { width:55px; float:left; margin:0 12px 8px 0; }
+.category-card .progress-line { clear:both; }
+.crest { display:block; width:42px; margin:4px auto; }
+.wardrobe { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+.wardrobe button { padding:5px; font-size:8px; }
+.wardrobe button:disabled { opacity:.55; }
+.wardrobe [aria-pressed=true] { color:#fff6cb; border-color:var(--gold); background:#672329; }
+.room-entry .secondary-btn { flex:none; white-space:nowrap; }
+.room-entry .name-input { flex:1; }

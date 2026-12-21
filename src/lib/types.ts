@@ -120,9 +120,12 @@ export type BadgeId =
   | 'practice-50'
   | 'the-one'
   | 'all-edges'
+  | 'centurion'
+  | 'archivist'
   | 'daily-devotee'
 
 export type Profile = {
+  skin?: string
   version: 1
   displayName: string
   muted: boolean
@@ -153,3 +156,4 @@ export type RankTier = {
   name: string
   minElo: number
 }
+

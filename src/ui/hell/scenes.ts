@@ -7,6 +7,7 @@ export type SceneDraw = {
   level: number
   mood: ImpMood
   drop: number
+  skin?: string
   reducedMotion: boolean
 }
 
@@ -421,7 +422,10 @@ export function drawHellElevator(ctx:Canvas,scene:SceneDraw){
   const b=62+round(scene.drop/3),x=34
   const hit=scene.mood==='singed',win=scene.mood==='happy'
   const y=b-17+round(sin(4*t))+(hit?2:0)
-  const c=[black,'#55223b','#aa3040','#ff6635',bone,hit?'#ff411f':'#feea82']
+  const palette=scene.skin==='frost'?['#293873','#488ed0','#80efff']:
+    scene.skin==='venom'?['#215147','#63b83a','#cbff61']:
+    scene.skin==='void'?['#532173','#a247ca','#ef89ff']:['#55223b','#aa3040','#ff6635']
+  const c=[black,...palette,bone,hit?'#ff411f':'#feea82']
   for(const s of sides){
     const a=x+s*14
     rect(a-1,0,3,b,black)
@@ -445,3 +449,4 @@ export function drawHellLevel(ctx:Canvas,level:number,scene:SceneDraw){
   drawHellBackdrop(ctx,level,scene)
   drawHellElevator(ctx,scene)
 }
+

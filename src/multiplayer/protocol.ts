@@ -1,6 +1,6 @@
 /**
- * v2 multiplayer contracts. v1 does not open sockets or invent opponents.
- * Group Head-to-Head and 1 vs 99 Live will consume these shapes later.
+ * Multiplayer design constants. The live API uses HTTP polling.
+ * See server/match.mjs for the wire format and game rules.
  */
 
 import { ONE_VS_X_EDGES, SOLO_EDGES } from '../lib/edges.ts'

@@ -130,6 +130,7 @@ export function HellScene({
 
       drawHellElevator(ctx, {
         ...sceneBase,
+        skin: canvas.closest<HTMLElement>('[data-skin]')?.dataset.skin,
         level: drawLevel,
         mood: drawMood,
         drop,
@@ -169,3 +170,4 @@ export function HellScene({
     </div>
   )
 }
+

@@ -1,0 +1,101 @@
+// Exercise the Worker request handler, SQL and alarm with an in-memory clock.
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { registerHooks } from 'node:module'
+import bank from '../src/data/question-bank.json' with { type: 'json' }
+registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec === 'cloudflare:workers')
+      return {
+        shortCircuit: true,
+        url:
+          'data:text/javascript,' +
+          encodeURIComponent('export class DurableObject {constructor(ctx,env){this.ctx=ctx;this.env=env}}'),
+      }
+    return next(spec, ctx)
+  },
+})
+const { Arena } = await import('../server/worker.mjs')
+const db = new DatabaseSync(':memory:')
+let alarm = null,
+  now = Date.UTC(2026, 11, 22, 19, 50)
+Date.now = () => now
+const storage = {
+  sql: {
+    exec(sql, ...args) {
+      const rows = db.prepare(sql).all(...args)
+      return { toArray: () => rows }
+    },
+  },
+  transactionSync(fn) {
+    db.exec('BEGIN')
+    try {
+      const result = fn()
+      db.exec('COMMIT')
+      return result
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw e
+    }
+  },
+  getAlarm() {
+    return alarm
+  },
+  setAlarm(t) {
+    alarm = t
+  },
+}
+const service = new Arena({ storage }, { SHOW_HOUR_UTC: '20' })
+async function call(key, action, data = {}, status = 200) {
+  const response = await service.fetch(
+    new Request('https://example.test/api/arena', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + key },
+      body: JSON.stringify({ action, ...data }),
+    }),
+  )
+  const result = await response.json()
+  assert.equal(response.status, status, JSON.stringify(result))
+  return result
+}
+async function tick() {
+  assert.ok(alarm > now)
+  now = alarm
+  alarm = null
+  await service.alarm()
+}
+const a = await call(null, 'register', { name: 'First' })
+const b = await call(null, 'register', { name: 'Second' })
+await call(null, 'account', {}, 400)
+await call(a.key, 'backup', { profile: { version: 1, stats: { elo: 99999 } }, revision: 0 })
+await call(a.key, 'backup', { profile: { version: 1, stats: {} }, revision: 0 }, 400)
+assert.equal((await call(a.key, 'restore')).profile.stats.elo, 99999)
+assert.equal((await call(a.key, 'account')).me.elo, 1000)
+const { code } = await call(a.key, 'create')
+await call(b.key, 'join', { code })
+await call(b.key, 'start', { code }, 400)
+await call(a.key, 'start', { code })
+for (let i = 1; i <= 12; i++) {
+  const q = await call(a.key, 'state', { code })
+  assert.equal(q.round, i)
+  assert.equal(q.question.correct, undefined)
+  now += 1000
+  await call(a.key, 'submit', {
+    code,
+    round: i,
+    question: q.question.id,
+    choice: bank.questions.find((x) => x.id === q.question.id).correctIndex,
+  })
+  await tick()
+  if (i < 12) await tick()
+}
+assert.equal((await call(a.key, 'state', { code })).phase, 'finished')
+await service.alarm()
+const result = await call(b.key, 'account')
+assert.deepEqual(
+  result.board.map((p) => p.elo),
+  [1016, 984],
+)
+assert.equal(result.me.games, 1)
+assert.equal(result.me.currentRoom, null)
+console.log('SQLite settlement, alarm, account isolation and backup conflict checks passed')

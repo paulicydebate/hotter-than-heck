@@ -30,7 +30,7 @@ points     = correct ? base + speedBonus : 0
 
 ## Arena and game rules
 
-**Both Arena modes are previews.** Group Head-to-Head uses shared questions and highest total score. 1 vs 99 Live runs only at scheduled times. See [Game modes](GAME_MODES.md) for Edge rules, implementation status and open decisions.
+**For the multiplayer build follow [Arena staging](ARENA.md).** The static Pages workflow alone cannot host the API. Group Head-to-Head uses shared questions and highest total score. 1 vs 99 Live runs only at scheduled times. See [Game modes](GAME_MODES.md) for Edge rules, implementation status and open decisions.
 
 Saved progress still lives under the existing `99percent-v1` localStorage key.
 
