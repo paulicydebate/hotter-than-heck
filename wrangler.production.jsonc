@@ -1,0 +1,34 @@
+{
+  "name": "hotter-than-heck",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./.wrangler/arena-assets",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ARENA",
+        "class_name": "Arena"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "arena-v1",
+      "new_sqlite_classes": [
+        "Arena"
+      ]
+    }
+  ],
+  "vars": {
+    "SHOW_HOUR_UTC": "20",
+    "SHOW_DAYS_UTC": "2,4,6",
+    "SHOW_CUT_PERCENT": "15"
+  },
+  "workers_dev": true
+}
