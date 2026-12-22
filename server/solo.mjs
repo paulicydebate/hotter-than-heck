@@ -25,7 +25,10 @@ import { check } from './match.mjs'
 const byId = new Map(dailyQuestions.map((q) => [q.id, q]))
 function deck(db, day) {
   const existing = db.row('SELECT * FROM dailyDeck WHERE day=?', day)
-  if (existing) return { seed: existing.seed, questions: JSON.parse(existing.ids).map((id) => byId.get(id)) }
+  if (existing) {
+    const cached = JSON.parse(existing.ids).map((id) => byId.get(id))
+    if (cached.length === 12 && cached.every(Boolean)) return { seed: existing.seed, questions: cached }
+  }
   const last = new Map(
     db.sql
       .exec('SELECT qid,stamp FROM lastDaily')
@@ -34,7 +37,7 @@ function deck(db, day) {
   )
   const questions = buildDailyLadder(day, last)
   const seed = crypto.randomUUID()
-  db.sql.exec('INSERT INTO dailyDeck VALUES(?,?,?)', day, JSON.stringify(questions.map((q) => q.id)), seed)
+  db.sql.exec('INSERT OR REPLACE INTO dailyDeck VALUES(?,?,?)', day, JSON.stringify(questions.map((q) => q.id)), seed)
   for (const q of questions)
     db.sql.exec('INSERT OR REPLACE INTO lastDaily VALUES(?,?)', q.id, Math.floor(Date.parse(day) / 86400000))
   return { questions, seed }

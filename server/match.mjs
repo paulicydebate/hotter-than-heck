@@ -48,7 +48,8 @@ function nextRound(m, now) {
   m.deadline = now + (m.options?.seconds * 1000 || QUESTION_MS)
   m.sequence = 0
   m.tier = Math.min(12, m.round)
-  m.question = m.deck?.[m.round - 1] ?? draw(m, m.tier)
+  const planned = m.deck?.[m.round - 1]
+  m.question = planned && questions.has(planned) ? planned : draw(m, m.tier)
   const base = questions.get(m.question)
   m.tier = m.options?.category ? (base.categoryDifficulty ?? base.difficulty) : base.difficulty
   for (const p of m.players)
@@ -74,6 +75,7 @@ export function submit(m, id, body, now) {
   check(p && !p.out && m.phase === 'answer' && body.round === m.round && now < m.deadline, 'Round closed')
   check(!p.answer && !p.copy, 'Answer already locked')
   const q = question(m, p)
+  check(q, 'Question unavailable')
   if (body.edge !== undefined) {
     check(
       m.options?.edges !== false &&
@@ -85,7 +87,8 @@ export function submit(m, id, body, now) {
     if (e === 'corner') p.cut = cornerCutterEliminations(q.correctIndex)
     else if (!m.scheduled && e === 'double') p.armed = true
     else if (!m.scheduled && e === 'swap') {
-      p.swap = m.replacements?.[m.round - 1] ?? draw(m, m.tier)
+      const planned = m.replacements?.[m.round - 1]
+      p.swap = planned && questions.has(planned) ? planned : draw(m, m.tier)
       p.miss = null
       p.cut = []
     } else if (m.scheduled && m.featured === id && (e === 'crowd-call' || e === 'quick-draw')) {
@@ -135,7 +138,8 @@ function grade(m, now) {
   const active = m.players.filter((p) => !p.out)
   for (const p of active) {
     const elapsed = (p.answer?.at ?? m.deadline) - m.start
-    const correct = p.answer?.choice === question(m, p).correctIndex
+    const q = question(m, p)
+    const correct = q ? p.answer?.choice === q.correctIndex : false
     p.earned = scoreQuestion({
       tier: m.tier,
       correct,

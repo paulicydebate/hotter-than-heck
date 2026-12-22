@@ -164,3 +164,34 @@ for (let i = 1; i <= 5; i++) {
 assert.equal((await call(a.key, 'account')).me.elo, after.elo)
 assert.equal((await call(a.key, 'account')).me.games, 1)
 console.log('Guest solo redaction, repeat protection and custom match isolation passed')
+
+// Compatibility checks for removed question IDs in cached dailyDeck, active solo runs, and saved multiplayer rooms
+db.prepare("UPDATE dailyDeck SET ids=? WHERE day='2026-12-22'").run(
+  JSON.stringify(['q-removed-compat', ...dailyQuestions.slice(0, 11).map((q) => q.id)]),
+)
+const rebuilt = await startSolo()
+assert.equal(rebuilt.questions.length, 12)
+assert.ok(dailyQuestions.some((q) => q.id === rebuilt.questions[0].id))
+
+const savedSolo = db.prepare('SELECT data FROM solo WHERE id=?').get(a.me.id)
+const brokenSolo = JSON.parse(savedSolo.data)
+brokenSolo.questions[0] = 'q-removed-compat'
+db.prepare('UPDATE solo SET data=? WHERE id=?').run(JSON.stringify(brokenSolo), a.me.id)
+await call(a.key, 'solo', { move: 'corner', session: brokenSolo.session, index: 0, question: 'q-removed-compat' }, 400)
+
+const compatRoom = await call(a.key, 'create', { options: { rounds: 5, seconds: 10, edges: true, low: 1, high: 12 } })
+await call(b.key, 'join', { code: compatRoom.code })
+const storedRoom = JSON.parse(db.prepare('SELECT data FROM rooms WHERE code=?').get(compatRoom.code).data)
+storedRoom.deck = ['q-removed-compat', 'q-removed-compat-2', 'q-removed-compat-3', 'q-removed-compat-4', 'q-removed-compat-5']
+storedRoom.replacements = ['q-removed-compat-swap', 'q-removed-compat-swap-2', 'q-removed-compat-swap-3', 'q-removed-compat-swap-4', 'q-removed-compat-swap-5']
+db.prepare('UPDATE rooms SET data=? WHERE code=?').run(JSON.stringify(storedRoom), compatRoom.code)
+const startedCompat = await call(a.key, 'start', { code: compatRoom.code })
+assert.ok(bank.questions.some((x) => x.id === startedCompat.question.id))
+const swappedCompat = await call(a.key, 'submit', { code: compatRoom.code, round: 1, edge: 'swap' })
+assert.ok(bank.questions.some((x) => x.id === swappedCompat.question.id))
+for (let i = 1; i <= 5; i++) {
+  await tick()
+  if (i < 5) await tick()
+}
+assert.equal((await call(a.key, 'state', { code: compatRoom.code })).phase, 'finished')
+console.log('Removed question ID compatibility checks passed')
